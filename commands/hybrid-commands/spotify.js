@@ -1,8 +1,16 @@
 import { ActivityType, ActionRowBuilder, ButtonBuilder, ButtonStyle, SlashCommandBuilder, InteractionContextType, ApplicationIntegrationType } from "discord.js";
-import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
+import { resolve } from 'node:path';
 
 import { misc, hybridReply, cosmeticsHelper } from '#helpers';
 import Manager from "#managers";
+
+const MULISH_FONT_PATH = resolve(process.cwd(), 'assets', 'fonts', 'mulish', 'Mulish-VariableFont_wght.ttf');
+try {
+  GlobalFonts.registerFromPath(MULISH_FONT_PATH, 'Mulish');
+} catch (err) {
+  console.warn('[spotify.js] Mulish font yüklenemedi:', err.message);
+}
 
 const { drawRoundedRect, formatTime } = misc;
 

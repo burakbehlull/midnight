@@ -1,8 +1,14 @@
 import { AttachmentBuilder } from 'discord.js';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 
+const MULISH_FONT_PATH = resolve(process.cwd(), 'assets', 'fonts', 'mulish', 'Mulish-VariableFont_wght.ttf');
+try {
+  GlobalFonts.registerFromPath(MULISH_FONT_PATH, 'Mulish');
+} catch (err) {
+  console.warn('[mugshotGenerator] Mulish font yüklenemedi:', err.message);
+}
 
 const MUGSHOT_TEMPLATE = resolve(process.cwd(), 'assets', 'mugshot.png');
 const IMAGE_WIDTH = 1024;
@@ -30,12 +36,12 @@ function drawFittedText(ctx, text, x, y, maxWidth, initialFontSize = 26) {
 
   ctx.textAlign = 'left';
   while (fontSize > 14) {
-    ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+    ctx.font = `bold ${fontSize}px Mulish, Arial, sans-serif`;
     if (ctx.measureText(output).width <= maxWidth) break;
     fontSize--;
   }
 
-  ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+  ctx.font = `bold ${fontSize}px Mulish, Arial, sans-serif`;
   while (output.length > 1 && ctx.measureText(output).width > maxWidth) {
     output = `${output.slice(0, -2)}…`;
   }
@@ -116,7 +122,7 @@ async function createMugshot({
   const titleUpper = (title || 'KAYIT').toLocaleUpperCase('tr-TR');
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 25px Arial, sans-serif';
+  ctx.font = 'bold 25px Mulish, Arial, sans-serif';
   ctx.fillText(titleUpper, 529, 318);
 
 

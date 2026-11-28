@@ -312,7 +312,7 @@ function buildGameCardHTML({ gameName, ownerName, coverData, avatarData, duratio
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; width: ${OUTPUT_WIDTH}px; height: ${OUTPUT_HEIGHT}px; overflow: hidden; background: transparent !important; }
-  body { font-family: "Inter Display", Inter, Arial, sans-serif; background: transparent; -webkit-font-smoothing: antialiased; }
+  body { font-family: Mulish, system-ui, sans-serif, Inter, Arial, sans-serif; background: transparent; -webkit-font-smoothing: antialiased; }
   /* Görünmez sahne: Kart dışı tamamen şeffaf. */
   .scene { position:relative;width:${OUTPUT_WIDTH}px;height:${OUTPUT_HEIGHT}px;overflow:hidden;background:transparent; }
   .halo { position:absolute;left:${CARD_LEFT - 3}px;top:${CARD_TOP - 1}px;width:1244px;height:492px;border-radius:47px;

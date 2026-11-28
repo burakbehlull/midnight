@@ -1,9 +1,17 @@
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { ComponentType, StringSelectMenuBuilder, ActionRowBuilder } from 'discord.js';
+import { resolve } from 'node:path';
 
 import Manager from '#managers';
 import { statsUtilsHandler, relationsHandler } from '#handlers';
 import { Level, InviteModel, UserStats } from '#models';
+
+const MULISH_FONT_PATH = resolve(process.cwd(), 'assets', 'fonts', 'mulish', 'Mulish-VariableFont_wght.ttf');
+try {
+  GlobalFonts.registerFromPath(MULISH_FONT_PATH, 'Mulish');
+} catch (err) {
+  console.warn('[stat.js] Mulish font yüklenemedi:', err.message);
+}
 
 function drawRoundedRect(ctx, x, y, width, height, radius, fill, stroke, strokeWidth) {
 	ctx.beginPath();
@@ -183,21 +191,21 @@ async function generateMyStatsCanvas(client, member, guild) {
 		ctx.restore();
 	} catch {}
 
-	ctx.font = 'bold 40px sans-serif';
+	ctx.font = 'bold 40px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText(member.user.displayName || member.user.username, 230, profileY - 15);
 
-	ctx.font = '22px sans-serif';
+	ctx.font = '22px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#888888';
 	ctx.fillText(`${stats?.days || 0} günlük veri`, 230, profileY + 20);
 
-	ctx.font = 'bold 36px sans-serif';
+	ctx.font = 'bold 36px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('İstatistiklerim', width / 2, profileY - 15);
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#888888';
 	ctx.fillText(guild.name, width / 2, profileY + 20);
 
@@ -230,7 +238,7 @@ async function generateMyStatsCanvas(client, member, guild) {
 	}) + 1;
 
 	drawRoundedRect(ctx, 50, startY, boxWidth, boxHeight, 15, '#1a1a1a');
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('SIRALAMA BILGILERI', 50 + boxWidth / 2, startY + 35);
@@ -246,7 +254,7 @@ async function generateMyStatsCanvas(client, member, guild) {
 		const itemY = startY + 65 + (i * 55);
 		drawRoundedRect(ctx, 70, itemY, boxWidth - 40, 45, 8, '#2a2a2a');
 		
-		ctx.font = 'bold 18px sans-serif';
+		ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#ffffff';
 		ctx.textAlign = 'left';
 		ctx.fillText(item.label, 90, itemY + 28);
@@ -259,14 +267,14 @@ async function generateMyStatsCanvas(client, member, guild) {
 		else if (item.rank === 5) rankColor = '#A9A9A9';
 		else if (item.rank === 6) rankColor = '#D2691E';
 		
-		ctx.font = 'bold 24px sans-serif';
+		ctx.font = 'bold 24px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = rankColor;
 		ctx.textAlign = 'right';
 		ctx.fillText(`#${item.rank}`, boxWidth + 10, itemY + 30);
 	});
 
 	drawRoundedRect(ctx, 50 + boxWidth + gapX, startY, boxWidth, boxHeight, 15, '#1a1a1a');
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('MESAJ BILGILERI', 50 + boxWidth + gapX + boxWidth / 2, startY + 35);
@@ -282,12 +290,12 @@ async function generateMyStatsCanvas(client, member, guild) {
 		const itemY = startY + 65 + (i * 55);
 		drawRoundedRect(ctx, 70 + boxWidth + gapX, itemY, boxWidth - 40, 45, 8, '#2a2a2a');
 		
-		ctx.font = 'bold 18px sans-serif';
+		ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#ffffff';
 		ctx.textAlign = 'left';
 		ctx.fillText(item.label, 90 + boxWidth + gapX, itemY + 28);
 		
-		ctx.font = 'bold 18px sans-serif';
+		ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#888888';
 		ctx.textAlign = 'right';
 		ctx.fillText(item.value, boxWidth + gapX + boxWidth + 10, itemY + 28);
@@ -302,7 +310,7 @@ async function generateMyStatsCanvas(client, member, guild) {
 	};
 
 	drawRoundedRect(ctx, 50 + (boxWidth + gapX) * 2, startY, boxWidth, boxHeight, 15, '#1a1a1a');
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('SES BILGILERI', 50 + (boxWidth + gapX) * 2 + boxWidth / 2, startY + 35);
@@ -318,12 +326,12 @@ async function generateMyStatsCanvas(client, member, guild) {
 		const itemY = startY + 65 + (i * 55);
 		drawRoundedRect(ctx, 70 + (boxWidth + gapX) * 2, itemY, boxWidth - 40, 45, 8, '#2a2a2a');
 		
-		ctx.font = 'bold 18px sans-serif';
+		ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#ffffff';
 		ctx.textAlign = 'left';
 		ctx.fillText(item.label, 90 + (boxWidth + gapX) * 2, itemY + 28);
 		
-		ctx.font = 'bold 18px sans-serif';
+		ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#888888';
 		ctx.textAlign = 'right';
 		ctx.fillText(item.value, (boxWidth + gapX) * 2 + boxWidth + 10, itemY + 28);
@@ -333,7 +341,7 @@ async function generateMyStatsCanvas(client, member, guild) {
 	const channelBoxWidth = 620;
 
 	drawRoundedRect(ctx, 50, channelY, channelBoxWidth, 280, 15, '#1a1a1a');
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('EN AKTIF OLDUGU MESAJ KANALLARI', 50 + channelBoxWidth / 2, channelY + 35);
@@ -347,26 +355,26 @@ async function generateMyStatsCanvas(client, member, guild) {
 			
 			drawRoundedRect(ctx, 70, itemY, channelBoxWidth - 40, 55, 8, '#2a2a2a');
 			
-			ctx.font = 'bold 18px sans-serif';
+			ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#ffffff';
 			ctx.textAlign = 'left';
 			
 			let displayName = channelName.length > 25 ? channelName.substring(0, 22) + '...' : channelName;
 			ctx.fillText(displayName, 90, itemY + 25);
 			
-			ctx.font = '16px sans-serif';
+			ctx.font = '16px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#888888';
 			ctx.fillText(`${ch.count} mesaj`, 90, itemY + 45);
 		});
 	} else {
-		ctx.font = '18px sans-serif';
+		ctx.font = '18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#555555';
 		ctx.textAlign = 'center';
 		ctx.fillText('Veri yok', 50 + channelBoxWidth / 2, channelY + 150);
 	}
 
 	drawRoundedRect(ctx, 50 + channelBoxWidth + gapX, channelY, channelBoxWidth, 280, 15, '#1a1a1a');
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('EN AKTIF OLDUGU SES KANALLARI', 50 + channelBoxWidth + gapX + channelBoxWidth / 2, channelY + 35);
@@ -380,19 +388,19 @@ async function generateMyStatsCanvas(client, member, guild) {
 			
 			drawRoundedRect(ctx, 70 + channelBoxWidth + gapX, itemY, channelBoxWidth - 40, 55, 8, '#2a2a2a');
 			
-			ctx.font = 'bold 18px sans-serif';
+			ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#ffffff';
 			ctx.textAlign = 'left';
 			
 			let displayName = channelName.length > 25 ? channelName.substring(0, 22) + '...' : channelName;
 			ctx.fillText(displayName, 90 + channelBoxWidth + gapX, itemY + 25);
 			
-			ctx.font = '16px sans-serif';
+			ctx.font = '16px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#888888';
 			ctx.fillText(ch.duration, 90 + channelBoxWidth + gapX, itemY + 45);
 		});
 	} else {
-		ctx.font = '18px sans-serif';
+		ctx.font = '18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#555555';
 		ctx.textAlign = 'center';
 		ctx.fillText('Veri yok', 50 + channelBoxWidth + gapX + channelBoxWidth / 2, channelY + 150);
@@ -429,21 +437,21 @@ async function generateDetailedStatsCanvas(client, member, guild) {
 		ctx.restore();
 	} catch {}
 
-	ctx.font = 'bold 28px sans-serif';
+	ctx.font = 'bold 28px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText(member.user.displayName || member.user.username, 160, profileY - 5);
 
-	ctx.font = '18px sans-serif';
+	ctx.font = '18px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#888888';
 	ctx.fillText(`${stats?.days || 0} günlük veri`, 160, profileY + 20);
 
-	ctx.font = 'bold 32px sans-serif';
+	ctx.font = 'bold 32px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('Detaylı İstatistikler', width / 2, profileY - 5);
 
-	ctx.font = 'bold 18px sans-serif';
+	ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#888888';
 	ctx.fillText(guild.name, width / 2, profileY + 20);
 
@@ -457,7 +465,7 @@ async function generateDetailedStatsCanvas(client, member, guild) {
 	const x1 = startX;
 	const y = marginY;
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText('EN AKTIF OLDUGU MESAJ KANALLARI', x1, y);
@@ -478,23 +486,23 @@ async function generateDetailedStatsCanvas(client, member, guild) {
 				channelName = channelName.substring(0, 27) + '...';
 			}
 
-			ctx.font = 'bold 22px sans-serif';
+			ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#ffffff';
 			ctx.textAlign = 'left';
 			ctx.fillText(channelName, x1 + 20, itemY + 26);
 			
 			const valueText = `${channelData.count.toLocaleString('tr-TR')} mesaj`;
 
-			ctx.font = '17px sans-serif';
+			ctx.font = '17px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#888888';
 			ctx.fillText(valueText, x1 + 20, itemY + 47);
 			
-			ctx.font = 'bold 40px sans-serif';
+			ctx.font = 'bold 40px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = rankColors[j];
 			ctx.textAlign = 'right';
 			ctx.fillText(`#${j + 1}`, x1 + categoryWidth - 20, itemY + 40);
 		} else {
-			ctx.font = '18px sans-serif';
+			ctx.font = '18px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#555555';
 			ctx.textAlign = 'center';
 			ctx.fillText('Veri yok', x1 + categoryWidth / 2, itemY + 32);
@@ -504,7 +512,7 @@ async function generateDetailedStatsCanvas(client, member, guild) {
 	const topVoiceChannels = stats?.topVoiceChannels?.slice(0, 6) || [];
 	const x2 = startX + categoryWidth + gapX;
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText('EN AKTIF OLDUGU SES KANALLARI', x2, y);
@@ -525,23 +533,23 @@ async function generateDetailedStatsCanvas(client, member, guild) {
 				channelName = channelName.substring(0, 27) + '...';
 			}
 
-			ctx.font = 'bold 22px sans-serif';
+			ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#ffffff';
 			ctx.textAlign = 'left';
 			ctx.fillText(channelName, x2 + 20, itemY + 26);
 			
 			const valueText = channelData.duration;
 
-			ctx.font = '17px sans-serif';
+			ctx.font = '17px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#888888';
 			ctx.fillText(valueText, x2 + 20, itemY + 47);
 			
-			ctx.font = 'bold 40px sans-serif';
+			ctx.font = 'bold 40px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = rankColors[j];
 			ctx.textAlign = 'right';
 			ctx.fillText(`#${j + 1}`, x2 + categoryWidth - 20, itemY + 40);
 		} else {
-			ctx.font = '18px sans-serif';
+			ctx.font = '18px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#555555';
 			ctx.textAlign = 'center';
 			ctx.fillText('Veri yok', x2 + categoryWidth / 2, itemY + 32);
@@ -584,17 +592,17 @@ async function generateLevelInviteStatsCanvas(client, member, guild) {
 		ctx.restore();
 	} catch {}
 
-	ctx.font = 'bold 28px sans-serif';
+	ctx.font = 'bold 28px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText(member.user.displayName || member.user.username, 160, profileY - 5);
 
-	ctx.font = 'bold 32px sans-serif';
+	ctx.font = 'bold 32px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('Level & Davet İstatistikleri', width / 2, profileY - 5);
 
-	ctx.font = 'bold 18px sans-serif';
+	ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#888888';
 	ctx.fillText(guild.name, width / 2, profileY + 20);
 
@@ -607,7 +615,7 @@ async function generateLevelInviteStatsCanvas(client, member, guild) {
 	const x1 = startX;
 	const y = marginY;
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText('LEVEL BILGILERI', x1, y);
@@ -625,19 +633,19 @@ async function generateLevelInviteStatsCanvas(client, member, guild) {
 		const itemY = y + 30 + (i * 77);
 		drawRoundedRect(ctx, x1, itemY, categoryWidth, 62, 10, '#2a2a2a');
 		
-		ctx.font = 'bold 22px sans-serif';
+		ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#ffffff';
 		ctx.textAlign = 'left';
 		ctx.fillText(item.label, x1 + 20, itemY + 26);
 		
-		ctx.font = '17px sans-serif';
+		ctx.font = '17px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#888888';
 		ctx.fillText(item.value, x1 + 20, itemY + 47);
 	});
 
 	const x2 = startX + categoryWidth + gapX;
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText('DAVET BILGILERI', x2, y);
@@ -654,7 +662,7 @@ async function generateLevelInviteStatsCanvas(client, member, guild) {
 		const itemY = y + 30 + (i * 77);
 		drawRoundedRect(ctx, x2, itemY, categoryWidth, 62, 10, '#2a2a2a');
 		
-		ctx.font = 'bold 22px sans-serif';
+		ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#ffffff';
 		ctx.textAlign = 'left';
 		ctx.fillText(item.label, x2 + 20, itemY + 26);
@@ -668,10 +676,10 @@ async function generateLevelInviteStatsCanvas(client, member, guild) {
 			else if (inviteRank === 5) rankColor = '#A9A9A9';
 			else if (inviteRank === 6) rankColor = '#D2691E';
 			
-			ctx.font = 'bold 24px sans-serif';
+			ctx.font = 'bold 24px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = rankColor;
 		} else {
-			ctx.font = '17px sans-serif';
+			ctx.font = '17px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#888888';
 		}
 		
@@ -682,7 +690,7 @@ async function generateLevelInviteStatsCanvas(client, member, guild) {
 		const itemY = y + 30 + (i * 77);
 		drawRoundedRect(ctx, x2, itemY, categoryWidth, 62, 10, '#2a2a2a');
 		
-		ctx.font = '18px sans-serif';
+		ctx.font = '18px Mulish, Mulish, sans-serif';
 		ctx.fillStyle = '#555555';
 		ctx.textAlign = 'center';
 		ctx.fillText('', x2 + categoryWidth / 2, itemY + 32);
@@ -722,18 +730,18 @@ async function generateFriendsStatsCanvas(client, member, guild) {
 		ctx.restore();
 	} catch {}
 
-	ctx.font = 'bold 28px sans-serif';
+	ctx.font = 'bold 28px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText(member.user.displayName || member.user.username, 160, profileY - 5);
 
 	
-	ctx.font = 'bold 32px sans-serif';
+	ctx.font = 'bold 32px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'center';
 	ctx.fillText('Arkadaşlarım', width / 2, profileY - 5);
 
-	ctx.font = 'bold 18px sans-serif';
+	ctx.font = 'bold 18px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#888888';
 	ctx.fillText(guild.name, width / 2, profileY + 20);
 
@@ -747,7 +755,7 @@ async function generateFriendsStatsCanvas(client, member, guild) {
 	const x1 = startX;
 	const y = marginY;
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText('EN ÇOK SES ARKADAŞLARIM', x1, y);
@@ -790,30 +798,30 @@ async function generateFriendsStatsCanvas(client, member, guild) {
 					friendName = friendName.substring(0, 15) + '...';
 				}
 
-				ctx.font = 'bold 22px sans-serif';
+				ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 				ctx.fillStyle = '#ffffff';
 				ctx.textAlign = 'left';
 				ctx.fillText(friendName, x1 + 75, itemY + 26);
 				
 				const valueText = relationsHandler.formatDuration(friendData.totalTimeMs);
 
-				ctx.font = '17px sans-serif';
+				ctx.font = '17px Mulish, Mulish, sans-serif';
 				ctx.fillStyle = '#888888';
 				ctx.fillText(valueText, x1 + 75, itemY + 47);
 				
 			} catch {
-				ctx.font = 'bold 22px sans-serif';
+				ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 				ctx.fillStyle = '#ffffff';
 				ctx.textAlign = 'left';
 				ctx.fillText('Kullanıcı', x1 + 75, itemY + 34);
 			}
 			
-			ctx.font = 'bold 40px sans-serif';
+			ctx.font = 'bold 40px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = rankColors[j];
 			ctx.textAlign = 'right';
 			ctx.fillText(`#${j + 1}`, x1 + categoryWidth - 20, itemY + 40);
 		} else {
-			ctx.font = '18px sans-serif';
+			ctx.font = '18px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#555555';
 			ctx.textAlign = 'center';
 			ctx.fillText('Veri yok', x1 + categoryWidth / 2, itemY + 32);
@@ -823,7 +831,7 @@ async function generateFriendsStatsCanvas(client, member, guild) {
 	
 	const x2 = startX + categoryWidth + gapX;
 
-	ctx.font = 'bold 20px sans-serif';
+	ctx.font = 'bold 20px Mulish, Mulish, sans-serif';
 	ctx.fillStyle = '#ffffff';
 	ctx.textAlign = 'left';
 	ctx.fillText('EN ÇOK MESAJ ARKADAŞLARIM', x2, y);
@@ -866,30 +874,30 @@ async function generateFriendsStatsCanvas(client, member, guild) {
 					friendName = friendName.substring(0, 15) + '...';
 				}
 
-				ctx.font = 'bold 22px sans-serif';
+				ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 				ctx.fillStyle = '#ffffff';
 				ctx.textAlign = 'left';
 				ctx.fillText(friendName, x2 + 75, itemY + 26);
 				
 				const valueText = `${friendData.interactions.toLocaleString('tr-TR')} etkileşim`;
 
-				ctx.font = '17px sans-serif';
+				ctx.font = '17px Mulish, Mulish, sans-serif';
 				ctx.fillStyle = '#888888';
 				ctx.fillText(valueText, x2 + 75, itemY + 47);
 				
 			} catch {
-				ctx.font = 'bold 22px sans-serif';
+				ctx.font = 'bold 22px Mulish, Mulish, sans-serif';
 				ctx.fillStyle = '#ffffff';
 				ctx.textAlign = 'left';
 				ctx.fillText('Kullanıcı', x2 + 75, itemY + 34);
 			}
 			
-			ctx.font = 'bold 40px sans-serif';
+			ctx.font = 'bold 40px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = rankColors[j];
 			ctx.textAlign = 'right';
 			ctx.fillText(`#${j + 1}`, x2 + categoryWidth - 20, itemY + 40);
 		} else {
-			ctx.font = '18px sans-serif';
+			ctx.font = '18px Mulish, Mulish, sans-serif';
 			ctx.fillStyle = '#555555';
 			ctx.textAlign = 'center';
 			ctx.fillText('Veri yok', x2 + categoryWidth / 2, itemY + 32);

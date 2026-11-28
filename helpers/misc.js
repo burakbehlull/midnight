@@ -1,5 +1,13 @@
 import { GatewayIntentBits } from 'discord.js';
-import { loadImage } from "@napi-rs/canvas";
+import { loadImage, GlobalFonts } from "@napi-rs/canvas";
+import { resolve } from 'node:path';
+
+const MULISH_FONT_PATH = resolve(process.cwd(), 'assets', 'fonts', 'mulish', 'Mulish-VariableFont_wght.ttf');
+try {
+  GlobalFonts.registerFromPath(MULISH_FONT_PATH, 'Mulish');
+} catch (err) {
+  console.warn('[misc.js] Mulish font yüklenemedi:', err.message);
+}
 
 function randomColor(){
 	return Math.floor(Math.random() * (0xffffff + 1))

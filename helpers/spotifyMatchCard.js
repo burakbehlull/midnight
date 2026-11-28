@@ -1,4 +1,12 @@
-import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
+import { resolve } from 'node:path';
+
+const MULISH_FONT_PATH = resolve(process.cwd(), 'assets', 'fonts', 'mulish', 'Mulish-VariableFont_wght.ttf');
+try {
+  GlobalFonts.registerFromPath(MULISH_FONT_PATH, 'Mulish');
+} catch (err) {
+  console.warn('[spotifyMatchCard] Mulish font yüklenemedi:', err.message);
+}
 
 function getDominantColor(image) {
   try {
@@ -152,14 +160,14 @@ export async function createSpotifyMatchCard({
   ctx.stroke();
   ctx.restore();
 
-  ctx.font = "bold 13px sans-serif";
+  ctx.font = "bold 13px Mulish, sans-serif";
   ctx.fillStyle = accentLight;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillText("SPOTIFY EŞLEŞMESİ", 56, 42);
 
   if (guildName) {
-    ctx.font = "bold 13px sans-serif";
+    ctx.font = "bold 13px Mulish, sans-serif";
     ctx.fillStyle = "rgba(255,255,255,0.35)";
     ctx.textAlign = "right";
     ctx.fillText(guildName.toUpperCase(), width - 36, 42);
@@ -167,7 +175,7 @@ export async function createSpotifyMatchCard({
   }
 
   ctx.textAlign = "center";
-  ctx.font = "bold 27px sans-serif";
+  ctx.font = "bold 27px Mulish, sans-serif";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(headerText, width / 2, 85);
   ctx.textAlign = "left";
@@ -196,7 +204,7 @@ export async function createSpotifyMatchCard({
   } else {
     ctx.save();
     ctx.fillStyle = withAlpha(lighten(accent, 0.2), 0.3);
-    ctx.font = "bold 52px sans-serif";
+    ctx.font = "bold 52px Mulish, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("♪", coverX + coverSize / 2, coverY + coverSize / 2);
@@ -276,20 +284,20 @@ export async function createSpotifyMatchCard({
   drawAvatarCircle(avatar2, user2X, avatarY);
 
   ctx.textAlign = "center";
-  ctx.font = "bold 16px sans-serif";
+  ctx.font = "bold 16px Mulish, sans-serif";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(truncate(ctx, user1Name || "Kullanıcı", 144), user1X + avatarSize / 2, avatarY + avatarSize + 24);
   ctx.fillText(truncate(ctx, user2Name || "Kullanıcı", 144), user2X + avatarSize / 2, avatarY + avatarSize + 24);
 
-  ctx.font = "bold 24px sans-serif";
+  ctx.font = "bold 24px Mulish, sans-serif";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(truncate(ctx, title || "Bilinmeyen Şarkı", 418), width / 2, 313);
 
-  ctx.font = "16px sans-serif";
+  ctx.font = "16px Mulish, sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.72)";
   ctx.fillText(truncate(ctx, artist || "Bilinmeyen Sanatçı", 374), width / 2, 337);
 
-  ctx.font = "13px sans-serif";
+  ctx.font = "13px Mulish, sans-serif";
   ctx.fillStyle = withAlpha(lighten(accent, 0.45), 0.9);
   ctx.fillText(footerText, width / 2, 364);
 
