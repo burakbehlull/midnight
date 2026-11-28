@@ -7,6 +7,7 @@ const Layout = ({ children }) => {
   const navigate = useNavigate()
   const { user, logout, isSuperAdmin } = useAuth()
   const [showDropdown, setShowDropdown] = useState(false)
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false)
   const dropdownRef = useRef(null)
 
   const isActive = (path) => {
@@ -30,27 +31,56 @@ const Layout = ({ children }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
+  // Close mobile sidebar when route changes
+  useEffect(() => {
+    setShowMobileSidebar(false)
+  }, [location.pathname])
+
+  const navigationItems = [
+    { path: '/', icon: '🏠', label: 'Ana Sayfa' },
+    { path: '/economy/global', icon: '💰', label: 'Global Ekonomi' },
+    { path: '/banks', icon: '🏦', label: 'Bankalar' },
+    { path: '/guard', icon: '🛡️', label: 'Guard' },
+    { path: '/bot/settings', icon: '🤖', label: 'Bot Ayarları' },
+    { path: '/admin', icon: '⚙️', label: 'Admin Panel' },
+  ]
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Navbar */}
-      <nav className="bg-midnight-dark border-b border-midnight-light h-16 flex items-center justify-between px-6">
-        <div className="text-xl font-bold gradient-text">Midnight Dashboard</div>
+      <nav className="bg-midnight-dark border-b border-midnight-light h-16 flex items-center justify-between px-4 md:px-6 sticky top-0 z-40">
+        {/* Mobile Menu Button */}
+        <button
+          onClick={() => setShowMobileSidebar(!showMobileSidebar)}
+          className="lg:hidden p-2 rounded-lg hover:bg-midnight-light transition-colors"
+          aria-label="Toggle menu"
+        >
+          <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {showMobileSidebar ? (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
+
+        <div className="text-lg md:text-xl font-bold gradient-text">Midnight Dashboard</div>
         
         {/* User Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setShowDropdown(!showDropdown)}
-            className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-midnight-light transition-colors"
+            className="flex items-center gap-2 md:gap-3 px-2 md:px-4 py-2 rounded-lg hover:bg-midnight-light transition-colors"
           >
-            <div className="text-right">
+            <div className="text-right hidden sm:block">
               <div className="text-sm font-medium text-white">{user?.username}</div>
               <div className="text-xs text-gray-400 capitalize">{user?.role}</div>
             </div>
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-midnight-purple to-midnight-pink flex items-center justify-center text-white font-bold">
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-r from-midnight-purple to-midnight-pink flex items-center justify-center text-white font-bold text-sm md:text-base">
               {user?.username?.charAt(0).toUpperCase()}
             </div>
             <svg
-              className={`w-4 h-4 text-gray-400 transition-transform ${showDropdown ? 'rotate-180' : ''}`}
+              className={`w-4 h-4 text-gray-400 transition-transform hidden sm:block ${showDropdown ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -113,75 +143,61 @@ const Layout = ({ children }) => {
         </div>
       </nav>
 
-      <div className="flex flex-1">
-        {/* Sidebar */}
-        <aside className="w-64 bg-midnight-dark border-r border-midnight-light">
+      <div className="flex flex-1 relative">
+        {/* Sidebar - Desktop */}
+        <aside className="hidden lg:block w-64 bg-midnight-dark border-r border-midnight-light">
           <div className="p-6">
             <h1 className="text-3xl font-bold gradient-text mb-8">Midnight</h1>
             
             <nav className="space-y-2">
-              <Link
-                to="/"
-                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/')}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-xl">🏠</span>
-                  <span>Ana Sayfa</span>
-                </span>
-              </Link>
-
-              <Link
-                to="/economy/global"
-                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/economy/global')}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-xl">💰</span>
-                  <span>Global Ekonomi</span>
-                </span>
-              </Link>
-
-              <Link
-                to="/banks"
-                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/banks')}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-xl">🏦</span>
-                  <span>Bankalar</span>
-                </span>
-              </Link>
-
-              <Link
-                to="/guard"
-                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/guard')}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-xl">🛡️</span>
-                  <span>Guard</span>
-                </span>
-              </Link>
-
-              <Link
-                to="/bot/settings"
-                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/bot/settings')}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-xl">🤖</span>
-                  <span>Bot Ayarları</span>
-                </span>
-              </Link>
-
-              <Link
-                to="/admin"
-                className={`block px-4 py-3 rounded-lg transition-colors ${isActive('/admin')}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="text-xl">⚙️</span>
-                  <span>Admin Panel</span>
-                </span>
-              </Link>
+              {navigationItems.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`block px-4 py-3 rounded-lg transition-colors ${isActive(item.path)}`}
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="text-xl">{item.icon}</span>
+                    <span>{item.label}</span>
+                  </span>
+                </Link>
+              ))}
             </nav>
           </div>
         </aside>
+
+        {/* Mobile Sidebar */}
+        {showMobileSidebar && (
+          <>
+            {/* Overlay */}
+            <div 
+              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+              onClick={() => setShowMobileSidebar(false)}
+            />
+            
+            {/* Sidebar */}
+            <aside className="fixed left-0 top-16 bottom-0 w-64 bg-midnight-dark border-r border-midnight-light z-50 lg:hidden overflow-y-auto">
+              <div className="p-6">
+                <h1 className="text-3xl font-bold gradient-text mb-8">Midnight</h1>
+                
+                <nav className="space-y-2">
+                  {navigationItems.map((item) => (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className={`block px-4 py-3 rounded-lg transition-colors ${isActive(item.path)}`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="text-xl">{item.icon}</span>
+                        <span>{item.label}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </aside>
+          </>
+        )}
 
         {/* Main Content */}
         <main className="flex-1 overflow-auto">
