@@ -3,7 +3,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import Modal from './Modal';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 export default function CustomCommandsTab({ guildId }) {
   const [commands, setCommands] = useState([]);
