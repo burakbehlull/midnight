@@ -99,6 +99,33 @@ export default function AuditLogs() {
     }).format(date);
   };
 
+  const formatDetails = (details) => {
+    if (!details) return '-';
+    if (typeof details === 'string') return details;
+    if (typeof details === 'object') {
+      // Türkçe label'lar
+      const labels = {
+        createdUsername: 'Kullanıcı',
+        createdRole: 'Rol',
+        oldRole: 'Eski Rol',
+        newRole: 'Yeni Rol',
+        targetUsername: 'Hedef',
+        reason: 'Sebep',
+        method: 'Yöntem',
+        changes: 'Değişiklikler'
+      };
+      
+      // Object'i daha okunabilir formata çevir
+      return Object.entries(details)
+        .map(([key, value]) => {
+          const label = labels[key] || key;
+          return `${label}: ${value}`;
+        })
+        .join(', ');
+    }
+    return String(details);
+  };
+
   return (
     <div className="p-6 max-w-7xl mx-auto">
       <div className="mb-6">
@@ -276,7 +303,7 @@ export default function AuditLogs() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-300 max-w-xs truncate">
-                      {log.details || '-'}
+                      {formatDetails(log.details)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">
                       {log.ip}
