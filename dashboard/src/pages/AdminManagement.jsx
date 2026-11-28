@@ -158,7 +158,7 @@ const AdminManagement = () => {
       {error && (
         <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400">
           {error}
-        </button>
+        </div>
       )}
 
       {/* Admins Table */}
