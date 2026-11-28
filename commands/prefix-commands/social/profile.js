@@ -258,7 +258,7 @@ export function buildProfileHTML({
   :root { color-scheme: dark; --left:${palette.left.join(",")}; --right:${palette.right.join(",")}; --mid:${palette.mid.join(",")}; }
   * { box-sizing:border-box; }
   html,body { margin:0; width:${OUTPUT_WIDTH}px;height:${OUTPUT_HEIGHT}px;overflow:hidden;background:transparent !important; }
-  body { font-family:Inter,"Inter Display",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { font-family:'Mulish',system-ui,-apple-system,BlinkMacSystemFont,sans-serif; -webkit-font-smoothing:antialiased; }
   .scene { width:${OUTPUT_WIDTH}px; height:${OUTPUT_HEIGHT}px; position:relative;background:transparent;overflow:hidden; }
   .halo { position:absolute; left:58px; top:58px; width:1264px;height:704px;border-radius:47px;
     background:linear-gradient(110deg,rgba(var(--left),.90),rgba(var(--mid),.16) 44%,rgba(var(--right),.90));

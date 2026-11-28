@@ -6,6 +6,9 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Mulish', 'system-ui', 'sans-serif'],
+      },
       colors: {
         midnight: {
           darker: '#0a0a0f',
