@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ApiService } from '../services/api';
+import api from '../services/api';
 
 const actionColors = {
   ADMIN_LOGIN: 'bg-green-100 text-green-800',
@@ -51,7 +51,7 @@ export default function AuditLogs() {
           Object.entries(filters).filter(([_, v]) => v !== '')
         ),
       };
-      const data = await ApiService.getAuditLogs(params);
+      const data = await api.getAuditLogs(params);
       setLogs(data.logs);
       setTotalPages(data.totalPages);
       setError('');
@@ -64,7 +64,7 @@ export default function AuditLogs() {
 
   const loadStats = async () => {
     try {
-      const data = await ApiService.getAuditStats();
+      const data = await api.getAuditLogStats();
       setStats(data);
     } catch (err) {
       console.error('Failed to load stats:', err);
