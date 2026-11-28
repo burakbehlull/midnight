@@ -30,14 +30,34 @@ const IMAGE_DOMAINS = [
 let sharedBrowserPromise = null;
 async function getBrowser() {
   if (!sharedBrowserPromise) {
+    let executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+    
+    if (!executablePath && process.platform === 'linux') {
+      const { execSync } = await import('child_process');
+      const possiblePaths = [
+        '/usr/bin/chromium-browser',
+        '/usr/bin/chromium',
+        '/usr/bin/google-chrome',
+        '/usr/bin/google-chrome-stable',
+        '/snap/bin/chromium',
+      ];
+      
+      for (const path of possiblePaths) {
+        try {
+          execSync(`test -f ${path}`);
+          executablePath = path;
+          console.log(`[game] Chrome bulundu: ${path}`);
+          break;
+        } catch {}
+      }
+    }
+    
     sharedBrowserPromise = puppeteer.launch({
       headless: true,
-      ...(process.env.PUPPETEER_EXECUTABLE_PATH
-        ? { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH }
-        : {}),
+      ...(executablePath ? { executablePath } : {}),
       args: [
         "--disable-dev-shm-usage",
-        ...(process.env.PUPPETEER_NO_SANDBOX === "1"
+        ...(process.env.PUPPETEER_NO_SANDBOX === "1" || process.platform === 'linux'
           ? ["--no-sandbox", "--disable-setuid-sandbox"]
           : []),
       ],

@@ -15,6 +15,27 @@ Operating path:
 
 **Bot and web panel start command** : ` npm run all `
 
+### 🐧 Ubuntu/Linux Setup
+
+For Ubuntu/Linux users running Puppeteer commands (`.profile`, `.game`), install Chromium:
+
+**Quick Setup (Recommended):**
+```bash
+chmod +x scripts/ubuntu-chromium-setup.sh
+sudo bash scripts/ubuntu-chromium-setup.sh
+```
+
+**Manual Setup:**
+```bash
+sudo apt install chromium-browser
+```
+
+The bot will automatically detect and use the system Chrome. No `.env` configuration needed!
+
+For detailed setup instructions, see: [`docs/ubuntu-chromium-setup.md`](docs/ubuntu-chromium-setup.md)
+
+---
+
 To enter bot settings, create an .env file, there is an example ` .env ` file named **.env-example** in the project.
 
 ```
