@@ -1,6 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
+import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
+import LoginPage from './pages/LoginPage'
 import Dashboard from './pages/Dashboard'
 import AdminPanel from './pages/AdminPanel'
 import ServerStats from './pages/ServerStats'
@@ -12,50 +15,67 @@ import GuildUsers from './pages/GuildUsers'
 import Actions from './pages/Actions'
 import GuildSettings from './pages/GuildSettings'
 import Guard from './pages/Guard'
+import AdminManagement from './pages/AdminManagement'
+import AuditLogs from './pages/AuditLogs'
 
 function App() {
   return (
     <Router>
-      <Toaster 
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            background: 'rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(10px)',
-            color: '#fff',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-          },
-          success: {
-            iconTheme: {
-              primary: '#10b981',
-              secondary: '#fff',
+      <AuthProvider>
+        <Toaster 
+          position="top-right"
+          toastOptions={{
+            duration: 3000,
+            style: {
+              background: 'rgba(255, 255, 255, 0.1)',
+              backdropFilter: 'blur(10px)',
+              color: '#fff',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
             },
-          },
-          error: {
-            iconTheme: {
-              primary: '#ef4444',
-              secondary: '#fff',
+            success: {
+              iconTheme: {
+                primary: '#10b981',
+                secondary: '#fff',
+              },
             },
-          },
-        }}
-      />
-      <Layout>
+            error: {
+              iconTheme: {
+                primary: '#ef4444',
+                secondary: '#fff',
+              },
+            },
+          }}
+        />
+        
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/admin" element={<AdminPanel />} />
-          <Route path="/economy/global" element={<GlobalEconomy />} />
-          <Route path="/banks" element={<Banks />} />
-          <Route path="/bot/settings" element={<BotSettings />} />
-          <Route path="/guard" element={<Guard />} />
-          <Route path="/stats/:guildId" element={<ServerStats />} />
-          <Route path="/leaderboard/:guildId" element={<Leaderboard />} />
-          <Route path="/guilds/:guildId/users" element={<GuildUsers />} />
-          <Route path="/guilds/:guildId/actions" element={<Actions />} />
-          <Route path="/guilds/:guildId/settings" element={<GuildSettings />} />
+          {/* Public Routes */}
+          <Route path="/login" element={<LoginPage />} />
+          
+          {/* Protected Routes - Require Authentication */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout><Dashboard /></Layout>} path="/" />
+            <Route element={<Layout><AdminPanel /></Layout>} path="/admin" />
+            <Route element={<Layout><GlobalEconomy /></Layout>} path="/economy/global" />
+            <Route element={<Layout><Banks /></Layout>} path="/banks" />
+            <Route element={<Layout><BotSettings /></Layout>} path="/bot/settings" />
+            <Route element={<Layout><Guard /></Layout>} path="/guard" />
+            <Route element={<Layout><ServerStats /></Layout>} path="/stats/:guildId" />
+            <Route element={<Layout><Leaderboard /></Layout>} path="/leaderboard/:guildId" />
+            <Route element={<Layout><GuildUsers /></Layout>} path="/guilds/:guildId/users" />
+            <Route element={<Layout><Actions /></Layout>} path="/guilds/:guildId/actions" />
+            <Route element={<Layout><GuildSettings /></Layout>} path="/guilds/:guildId/settings" />
+            <Route element={<Layout><AuditLogs /></Layout>} path="/audit-logs" />
+          </Route>
+          
+          {/* Superadmin Only Routes */}
+          <Route element={<ProtectedRoute requireSuperAdmin />}>
+            <Route element={<Layout><AdminManagement /></Layout>} path="/admin-management" />
+          </Route>
+          
+          {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Layout>
+      </AuthProvider>
     </Router>
   )
 }

@@ -26,6 +26,10 @@ import { errorHandler, notFoundHandler, requestLogger } from './middleware.js';
 import customCommandsRouter from './routes/customCommands.js';
 import createGuardRouter from './routes/guard.js';
 import commandSettingsRouter from './routes/commandSettings.js';
+import authRouter from './routes/auth.js';
+import adminManagementRouter from './routes/adminManagement.js';
+import auditLogsRouter from './routes/auditLogs.js';
+import { corsMiddleware, apiLimiter } from './middleware/security.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -228,7 +232,10 @@ class MidnightAPI {
   }
 
   setupMiddleware() {
-    this.app.use(cors());
+    // Güvenlik middleware'leri
+    this.app.use(corsMiddleware);
+    this.app.use(apiLimiter);
+    
     this.app.use(express.json());
     this.app.use(requestLogger);
     
@@ -236,6 +243,15 @@ class MidnightAPI {
   }
 
   setupRoutes() {
+    // Auth Routes (Login/Logout/Verify)
+    this.app.use('/api/auth', authRouter);
+    
+    // Admin Management Routes (Superadmin only)
+    this.app.use('/api/admin-management', adminManagementRouter);
+    
+    // Audit Logs Routes
+    this.app.use('/api/audit-logs', auditLogsRouter);
+    
     // Custom Commands Routes
     this.app.use('/api/custom-commands', customCommandsRouter);
 

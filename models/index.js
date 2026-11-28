@@ -37,6 +37,8 @@ import WordBuildingGame from "./WordBuildingGame.js"
 import VoiceSession from "./VoiceSession.js"
 import GameStat from "./GameStat.js"
 import CustomCommand from "./CustomCommand.js"
+import Admin from "./Admin.js"
+import AuditLog from "./AuditLog.js"
 
 
 export {
@@ -74,5 +76,7 @@ export {
 	WordBuildingGame,
 	VoiceSession,
 	GameStat,
-	CustomCommand
+	CustomCommand,
+	Admin,
+	AuditLog
 }
