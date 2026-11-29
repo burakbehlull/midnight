@@ -33,11 +33,19 @@ export default {
       // Determine room name: global name > username
       const roomOwnerName = user.globalName || user.username;
       const roomPrefix = autoRoomConfig.roomPrefix || '🏠';
-      // Remove hyphen/dash from the room name
-      const cleanName = roomOwnerName.replace(/^[-\s]+/, '').replace(/[-\s]+$/, '');
+      
+      // Clean the name: remove leading/trailing dashes, spaces, and underscores
+      let cleanName = roomOwnerName.trim();
+      // Remove leading special chars
+      cleanName = cleanName.replace(/^[-_\s]+/, '');
+      // Remove trailing special chars
+      cleanName = cleanName.replace(/[-_\s]+$/, '');
+      // If still empty, use username
+      if (!cleanName) cleanName = user.username;
+      
       const roomName = `${roomPrefix} ${cleanName}`;
       
-      console.log(`[Auto Room] 📝 Oda ismi: ${roomName}`);
+      console.log(`[Auto Room] 📝 Original: "${roomOwnerName}" → Clean: "${cleanName}" → Oda: "${roomName}"`);
 
       // Get or create category
       let category;
