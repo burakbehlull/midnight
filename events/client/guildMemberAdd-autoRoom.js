@@ -51,7 +51,8 @@ export default {
         cleanName = user.id.substring(0, 8); // Use user ID as last resort
       }
       
-      const roomName = `${roomPrefix} ${cleanName}`;
+      // Discord converts spaces to dashes in channel names, so use a different separator
+      const roomName = `${roomPrefix}${cleanName}`; // No space! Direct connection
       
       console.log(`[Auto Room] 📝 DEBUG:`);
       console.log(`[Auto Room]    - Global Name: "${user.globalName}"`);
