@@ -296,10 +296,10 @@ export default function AutoRoom() {
           <div className="mt-6 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
             <h3 className="text-sm font-semibold text-blue-400 mb-2">ℹ️ Nasıl Çalışır?</h3>
             <ul className="text-sm text-gray-400 space-y-1">
-              <li>• Sunucuya yeni üye katıldığında otomatik olarak özel bir kanal oluşturulur</li>
+              <li>• Sunucuya yeni üye katıldığında otomatik olarak bir kanal oluşturulur</li>
               <li>• Kanal adı: <span className="font-mono text-xs">{settings.roomPrefix || '🏠'} üyeadı</span> formatında olur</li>
-              <li>• Sadece kanal sahibi ve yöneticiler kanalı görebilir</li>
-              <li>• Üye kanalını dilediği gibi yönetebilir (mesaj silme, kanal düzenleme vb.)</li>
+              <li>• Kanal herkese açıktır (sunucunun normal izinleri geçerlidir)</li>
+              <li>• Üye kendi odasını kullanabilir</li>
               <li>• Kategori belirtilmezse sistem otomatik "Özel Odalar" kategorisi oluşturur</li>
             </ul>
           </div>

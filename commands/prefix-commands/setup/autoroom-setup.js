@@ -353,8 +353,8 @@ function createSettingsEmbed(settings, guild) {
     name: '💡 Bilgi',
     value: 
       '• Sistem aktif olduğunda yeni üyeler için otomatik oda oluşturulur\n' +
-      '• Her üyenin kendi özel kanalı olur\n' +
-      '• Sadece kanal sahibi ve yöneticiler görebilir\n' +
+      '• Her üyenin kendi odası olur\n' +
+      '• Odalar herkese açıktır (sunucu izinleri geçerlidir)\n' +
       '• Kategori boş bırakılırsa "Özel Odalar" oluşturulur',
     inline: false
   });

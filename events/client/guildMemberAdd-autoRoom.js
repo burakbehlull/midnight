@@ -33,7 +33,9 @@ export default {
       // Determine room name: global name > username
       const roomOwnerName = user.globalName || user.username;
       const roomPrefix = autoRoomConfig.roomPrefix || '🏠';
-      const roomName = `${roomPrefix} ${roomOwnerName}`;
+      // Remove hyphen/dash from the room name
+      const cleanName = roomOwnerName.replace(/^[-\s]+/, '').replace(/[-\s]+$/, '');
+      const roomName = `${roomPrefix} ${cleanName}`;
       
       console.log(`[Auto Room] 📝 Oda ismi: ${roomName}`);
 
@@ -92,82 +94,23 @@ export default {
       
       console.log(`[Auto Room] 🏗️ Özel oda oluşturuluyor...`);
 
-      // Create the private room
+      // Create the room (no special permissions, just a normal channel)
       const privateRoom = await guild.channels.create({
         name: roomName,
         type: ChannelType.GuildText,
         parent: category.id,
         topic: `Özel oda - Sahip: ${user.id}`,
-        reason: `${user.username} için otomatik özel oda`,
-        permissionOverwrites: [
-          {
-            id: guild.id, // @everyone
-            deny: [PermissionsBitField.Flags.ViewChannel]
-          },
-          {
-            id: user.id, // Room owner
-            allow: [
-              PermissionsBitField.Flags.ViewChannel,
-              PermissionsBitField.Flags.SendMessages,
-              PermissionsBitField.Flags.ReadMessageHistory,
-              PermissionsBitField.Flags.AttachFiles,
-              PermissionsBitField.Flags.EmbedLinks,
-              PermissionsBitField.Flags.ManageMessages,
-              PermissionsBitField.Flags.ManageChannels
-            ]
-          }
-        ]
+        reason: `${user.username} için otomatik oda`
       });
 
       console.log(`[Auto Room] ✅ ${user.username} için özel oda oluşturuldu: ${privateRoom.name} (${privateRoom.id})`);
 
-      // Send welcome message
+      // Send simple welcome message (just mention the user)
       try {
-        await privateRoom.send({
-          embeds: [{
-            color: 0x5865F2,
-            title: `${roomPrefix} Hoş Geldin!`,
-            description: `Merhaba ${user}! Bu senin özel odan.\n\n` +
-              `🔧 **Kullanım:**\n` +
-              `• Bu odayı dilediğin gibi özelleştirebilirsin\n` +
-              `• Kanal izinlerini değiştirebilirsin\n` +
-              `• Arkadaşlarını davet edebilirsin\n` +
-              `• Kanal adını değiştirebilirsin\n\n` +
-              `💡 **İpucu:** Kanal ayarlarından diğer üyelere izin verebilirsin!`,
-            footer: {
-              text: `Oda sahibi: ${roomOwnerName}`
-            },
-            timestamp: new Date()
-          }]
-        });
-        console.log(`[Auto Room] 💬 Hoş geldin mesajı gönderildi`);
+        await privateRoom.send(`${user}`);
+        console.log(`[Auto Room] 💬 Kullanıcı etiketlendi`);
       } catch (error) {
-        console.error('[Auto Room] ⚠️ Welcome mesajı gönderilemedi:', error);
-      }
-
-      // Try to send DM to user
-      try {
-        await user.send({
-          embeds: [{
-            color: 0x57F287,
-            title: `${roomPrefix} Özel Odan Hazır!`,
-            description: `**${guild.name}** sunucusunda senin için özel bir oda oluşturduk!\n\n` +
-              `📍 **Oda:** ${privateRoom}\n` +
-              `📝 **Özellikler:**\n` +
-              `• Tamamen senin kontrolünde\n` +
-              `• Özelleştirilebilir izinler\n` +
-              `• Arkadaşlarını davet edebilirsin\n\n` +
-              `Keyifli sohbetler! 🎉`,
-            footer: {
-              text: guild.name,
-              iconURL: guild.iconURL({ dynamic: true })
-            }
-          }]
-        });
-        console.log(`[Auto Room] 📬 DM bildirimi gönderildi`);
-      } catch (error) {
-        // User has DMs disabled, that's okay
-        console.log(`[Auto Room] ⏭️ ${user.username} DM kapalı, bildirim gönderilemedi`);
+        console.error('[Auto Room] ⚠️ Mesaj gönderilemedi:', error);
       }
 
     } catch (error) {
