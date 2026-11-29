@@ -15,6 +15,7 @@ import GuildUsers from './pages/GuildUsers'
 import Actions from './pages/Actions'
 import GuildSettings from './pages/GuildSettings'
 import Guard from './pages/Guard'
+import AutoRoom from './pages/AutoRoom'
 import AdminManagement from './pages/AdminManagement'
 import AuditLogs from './pages/AuditLogs'
 
@@ -59,6 +60,7 @@ function App() {
             <Route element={<Layout><Banks /></Layout>} path="/banks" />
             <Route element={<Layout><BotSettings /></Layout>} path="/bot/settings" />
             <Route element={<Layout><Guard /></Layout>} path="/guard" />
+            <Route element={<Layout><AutoRoom /></Layout>} path="/autoroom" />
             <Route element={<Layout><ServerStats /></Layout>} path="/stats/:guildId" />
             <Route element={<Layout><Leaderboard /></Layout>} path="/leaderboard/:guildId" />
             <Route element={<Layout><GuildUsers /></Layout>} path="/guilds/:guildId/users" />

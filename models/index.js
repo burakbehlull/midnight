@@ -39,6 +39,7 @@ import GameStat from "./GameStat.js"
 import CustomCommand from "./CustomCommand.js"
 import Admin from "./Admin.js"
 import AuditLog from "./AuditLog.js"
+import AutoRoom from "./AutoRoom.js"
 
 
 export {
@@ -78,5 +79,6 @@ export {
 	GameStat,
 	CustomCommand,
 	Admin,
-	AuditLog
+	AuditLog,
+	AutoRoom
 }

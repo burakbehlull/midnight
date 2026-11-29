@@ -153,6 +153,12 @@ export const api = {
     apiClient.put(`/guard/guilds/${guildId}/command-permissions/${commandName}`, data),
   resetGuardCommandPermission: (guildId, commandName) =>
     apiClient.delete(`/guard/guilds/${guildId}/command-permissions/${commandName}`),
+
+  // Auto Room
+  getAutoRoomSettings: (guildId) => apiClient.get(`/guilds/${guildId}/autoroom`),
+  updateAutoRoomSettings: (guildId, data) => apiClient.put(`/guilds/${guildId}/autoroom`, data),
+  toggleAutoRoom: (guildId) => apiClient.patch(`/guilds/${guildId}/autoroom/toggle`),
+  deleteAutoRoomSettings: (guildId) => apiClient.delete(`/guilds/${guildId}/autoroom`),
 };
 
 export default apiClient;

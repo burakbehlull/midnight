@@ -29,6 +29,7 @@ import commandSettingsRouter from './routes/commandSettings.js';
 import authRouter from './routes/auth.js';
 import adminManagementRouter from './routes/adminManagement.js';
 import auditLogsRouter from './routes/auditLogs.js';
+import autoRoomRouter from './routes/autoRoom.js';
 import { corsMiddleware, apiLimiter } from './middleware/security.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -260,6 +261,9 @@ class MidnightAPI {
 
     // Command Settings Routes
     this.app.use('/api/command-settings', commandSettingsRouter);
+
+    // Auto Room Routes
+    this.app.use('/api', autoRoomRouter);
 
     // Get all available commands (for command management UI)
     this.app.get('/api/commands', (req, res) => {

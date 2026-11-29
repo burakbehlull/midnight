@@ -41,6 +41,7 @@ const Layout = ({ children }) => {
     { path: '/economy/global', icon: '💰', label: 'Global Ekonomi' },
     { path: '/banks', icon: '🏦', label: 'Bankalar' },
     { path: '/guard', icon: '🛡️', label: 'Guard' },
+    { path: '/autoroom', icon: '🚪', label: 'Otomatik Oda' },
     { path: '/bot/settings', icon: '🤖', label: 'Bot Ayarları' },
     { path: '/admin', icon: '⚙️', label: 'Admin Panel' },
   ]
