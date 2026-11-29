@@ -1,55 +1,80 @@
-import { PermissionsBitField, ChannelType } from 'discord.js';
+import { PermissionsBitField, ChannelType, Events } from 'discord.js';
 import { AutoRoom } from '#models';
 
 export default {
-  name: 'guildMemberAdd',
-  async execute(member) {
+  name: Events.GuildMemberAdd,
+  async execute(client, member) {
     try {
       // Ignore bots
-      if (member.user.bot) return;
+      if (member.user.bot) {
+        console.log(`[Auto Room] Bot üye atlandı: ${member.user.username}`);
+        return;
+      }
 
       const { guild, user } = member;
+      
+      console.log(`[Auto Room] 🔄 Yeni üye: ${user.username} (${user.id}) - Sunucu: ${guild.name}`);
 
       // Check if auto room is enabled for this guild
       const autoRoomConfig = await AutoRoom.findOne({ guildId: guild.id });
       
-      if (!autoRoomConfig || !autoRoomConfig.enabled) {
+      if (!autoRoomConfig) {
+        console.log(`[Auto Room] ⏭️ ${guild.name} için AutoRoom ayarı yok`);
         return;
       }
+      
+      if (!autoRoomConfig.enabled) {
+        console.log(`[Auto Room] ⏭️ ${guild.name} için AutoRoom devre dışı`);
+        return;
+      }
+      
+      console.log(`[Auto Room] ✅ ${guild.name} için AutoRoom aktif - İşleniyor...`);
 
       // Determine room name: global name > username
       const roomOwnerName = user.globalName || user.username;
       const roomPrefix = autoRoomConfig.roomPrefix || '🏠';
       const roomName = `${roomPrefix} ${roomOwnerName}`;
+      
+      console.log(`[Auto Room] 📝 Oda ismi: ${roomName}`);
 
       // Get or create category
       let category;
       if (autoRoomConfig.categoryId) {
+        console.log(`[Auto Room] 🔍 Kategori aranıyor: ${autoRoomConfig.categoryId}`);
         category = guild.channels.cache.get(autoRoomConfig.categoryId);
         
         // If category doesn't exist anymore, create a new one
         if (!category) {
+          console.log(`[Auto Room] ⚠️ Kategori bulunamadı, yeni oluşturuluyor...`);
           category = await guild.channels.create({
             name: 'Özel Odalar',
             type: ChannelType.GuildCategory,
             reason: 'Otomatik oda sistemi için kategori'
           });
           
+          console.log(`[Auto Room] ✅ Yeni kategori oluşturuldu: ${category.name} (${category.id})`);
+          
           // Update config with new category
           autoRoomConfig.categoryId = category.id;
           await autoRoomConfig.save();
+        } else {
+          console.log(`[Auto Room] ✅ Kategori bulundu: ${category.name}`);
         }
       } else {
         // Create new category
+        console.log(`[Auto Room] 📁 Kategori ID yok, yeni oluşturuluyor...`);
         category = await guild.channels.create({
           name: 'Özel Odalar',
           type: ChannelType.GuildCategory,
           reason: 'Otomatik oda sistemi için kategori'
         });
         
+        console.log(`[Auto Room] ✅ Kategori oluşturuldu: ${category.name} (${category.id})`);
+        
         // Save category to config
         autoRoomConfig.categoryId = category.id;
         await autoRoomConfig.save();
+        console.log(`[Auto Room] 💾 Kategori ID kaydedildi`);
       }
 
       // Check if user already has a room
@@ -61,9 +86,11 @@ export default {
       );
 
       if (existingRoom) {
-        console.log(`[Auto Room] ${user.username} zaten bir odaya sahip: ${existingRoom.name}`);
+        console.log(`[Auto Room] ⏭️ ${user.username} zaten bir odaya sahip: ${existingRoom.name}`);
         return;
       }
+      
+      console.log(`[Auto Room] 🏗️ Özel oda oluşturuluyor...`);
 
       // Create the private room
       const privateRoom = await guild.channels.create({
@@ -92,7 +119,7 @@ export default {
         ]
       });
 
-      console.log(`[Auto Room] ✅ ${user.username} için özel oda oluşturuldu: ${privateRoom.name}`);
+      console.log(`[Auto Room] ✅ ${user.username} için özel oda oluşturuldu: ${privateRoom.name} (${privateRoom.id})`);
 
       // Send welcome message
       try {
@@ -113,8 +140,9 @@ export default {
             timestamp: new Date()
           }]
         });
+        console.log(`[Auto Room] 💬 Hoş geldin mesajı gönderildi`);
       } catch (error) {
-        console.error('[Auto Room] Welcome mesajı gönderilemedi:', error);
+        console.error('[Auto Room] ⚠️ Welcome mesajı gönderilemedi:', error);
       }
 
       // Try to send DM to user
@@ -136,13 +164,15 @@ export default {
             }
           }]
         });
+        console.log(`[Auto Room] 📬 DM bildirimi gönderildi`);
       } catch (error) {
         // User has DMs disabled, that's okay
-        console.log(`[Auto Room] ${user.username} DM kapalı, bildirim gönderilemedi`);
+        console.log(`[Auto Room] ⏭️ ${user.username} DM kapalı, bildirim gönderilemedi`);
       }
 
     } catch (error) {
-      console.error('[Auto Room] Hata:', error);
+      console.error('[Auto Room] ❌ HATA:', error);
+      console.error('[Auto Room] Stack:', error.stack);
     }
   }
 };

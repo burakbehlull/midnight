@@ -31,7 +31,6 @@ export default function AutoRoom() {
   const [guilds, setGuilds] = useState([]);
   const [selectedGuildId, setSelectedGuildId] = useState('');
   const [settings, setSettings] = useState(null);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -42,7 +41,6 @@ export default function AutoRoom() {
   useEffect(() => {
     if (selectedGuildId) {
       loadSettings();
-      loadCategories();
     }
   }, [selectedGuildId]);
 
@@ -80,17 +78,6 @@ export default function AutoRoom() {
       });
     } finally {
       setLoading(false);
-    }
-  };
-
-  const loadCategories = async () => {
-    try {
-      const response = await api.getGuildChannels(selectedGuildId);
-      const categoryChannels = response.data.filter(ch => ch.type === 4); // Type 4 = Category
-      setCategories(categoryChannels);
-    } catch (error) {
-      console.error('Kategoriler yüklenemedi:', error);
-      setCategories([]);
     }
   };
 
@@ -229,31 +216,34 @@ export default function AutoRoom() {
                 </span>
               </div>
 
-              {/* Category Selection */}
+              {/* Category ID Input */}
               <div>
                 <label className="block">
                   <span className="block text-sm font-medium mb-2">
-                    Kategori
+                    Kategori ID
                     <span className="text-xs text-gray-500 ml-2">
-                      (Boş bırakırsanız otomatik oluşturulur)
+                      (Opsiyonel - Boş bırakılırsa otomatik oluşturulur)
                     </span>
                   </span>
-                  <select
+                  <input
+                    type="text"
                     value={settings.categoryId || ''}
-                    onChange={(e) => setSettings(prev => ({ ...prev, categoryId: e.target.value }))}
-                    className="w-full px-4 py-2 rounded-lg bg-midnight-base border border-midnight-light focus:border-midnight-purple outline-none"
-                  >
-                    <option value="">Otomatik Oluştur</option>
-                    {categories.map(cat => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(e) => setSettings(prev => ({ ...prev, categoryId: e.target.value.trim() }))}
+                    placeholder="Örn: 1234567890123456789"
+                    className="w-full px-4 py-2 rounded-lg bg-midnight-base border border-midnight-light focus:border-midnight-purple outline-none font-mono text-sm"
+                  />
                 </label>
-                <p className="text-xs text-gray-500 mt-1">
-                  Özel odaların oluşturulacağı kategori. Boş bırakırsanız "Özel Odalar" kategorisi otomatik oluşturulur.
-                </p>
+                <div className="mt-2 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <p className="text-xs text-blue-400">
+                    <strong>💡 Nasıl Bulunur?</strong>
+                  </p>
+                  <ul className="text-xs text-gray-400 mt-1 space-y-1">
+                    <li>1. Discord'da Geliştirici Modunu aç (Ayarlar → Gelişmiş → Geliştirici Modu)</li>
+                    <li>2. Kategoriye sağ tıkla → "ID'yi Kopyala"</li>
+                    <li>3. ID'yi buraya yapıştır</li>
+                    <li>4. Boş bırakırsan "Özel Odalar" kategorisi otomatik oluşturulur</li>
+                  </ul>
+                </div>
               </div>
 
               {/* Room Prefix */}
