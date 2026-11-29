@@ -34,18 +34,32 @@ export default {
       const roomOwnerName = user.globalName || user.username;
       const roomPrefix = autoRoomConfig.roomPrefix || '🏠';
       
-      // Clean the name: remove leading/trailing dashes, spaces, and underscores
-      let cleanName = roomOwnerName.trim();
-      // Remove leading special chars
-      cleanName = cleanName.replace(/^[-_\s]+/, '');
-      // Remove trailing special chars
-      cleanName = cleanName.replace(/[-_\s]+$/, '');
-      // If still empty, use username
-      if (!cleanName) cleanName = user.username;
+      // Aggressive cleaning: remove ALL leading/trailing special chars
+      let cleanName = roomOwnerName
+        .trim()                           // Remove spaces
+        .replace(/^[-–—_\s\|\/\\]+/g, '') // Remove leading: - – — _ | / \
+        .replace(/[-–—_\s\|\/\\]+$/g, '') // Remove trailing: - – — _ | / \
+        .trim();                          // Trim again
+      
+      // If name is empty after cleaning, use original username
+      if (!cleanName || cleanName.length === 0) {
+        cleanName = user.username.replace(/^[-–—_\s\|\/\\]+/g, '').replace(/[-–—_\s\|\/\\]+$/g, '').trim();
+      }
+      
+      // Final fallback
+      if (!cleanName || cleanName.length === 0) {
+        cleanName = user.id.substring(0, 8); // Use user ID as last resort
+      }
       
       const roomName = `${roomPrefix} ${cleanName}`;
       
-      console.log(`[Auto Room] 📝 Original: "${roomOwnerName}" → Clean: "${cleanName}" → Oda: "${roomName}"`);
+      console.log(`[Auto Room] 📝 DEBUG:`);
+      console.log(`[Auto Room]    - Global Name: "${user.globalName}"`);
+      console.log(`[Auto Room]    - Username: "${user.username}"`);
+      console.log(`[Auto Room]    - Original: "${roomOwnerName}"`);
+      console.log(`[Auto Room]    - Cleaned: "${cleanName}"`);
+      console.log(`[Auto Room]    - Prefix: "${roomPrefix}"`);
+      console.log(`[Auto Room]    - Final Room Name: "${roomName}"`);
 
       // Get or create category
       let category;
