@@ -1,13 +1,20 @@
 import jwt from 'jsonwebtoken';
 
 // SECURITY FIX: JWT Secret validation
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  console.error('❌ SECURITY ERROR: JWT_SECRET must be at least 32 characters long');
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET is required and must be strong in production');
-  }
-  console.warn('⚠️  Using weak JWT_SECRET in development mode');
+const JWT_SECRET = process.env.JWT_SECRET?.trim();
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET is required in .env file');
+}
+
+// Minimum 16 karakter gerekli, 32+ önerilir
+if (JWT_SECRET.length < 16) {
+  throw new Error('JWT_SECRET must be at least 16 characters long');
+}
+
+// 32 karakterden kısa ise uyarı ver ama çalışmaya devam et
+if (JWT_SECRET.length < 32) {
+  console.warn('⚠️  WARNING: JWT_SECRET should be at least 32 characters for better security');
+  console.warn(`⚠️  Current length: ${JWT_SECRET.length} characters`);
 }
 
 /**
