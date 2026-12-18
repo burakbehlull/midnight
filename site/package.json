@@ -27,11 +27,11 @@
     "tailwind-merge": "^2.5.4",
     "lucide-react": "^0.454.0",
     "class-variance-authority": "^0.7.0",
-    "react-hot-toast": "^2.4.1"
+    "react-hot-toast": "^2.4.1",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
     "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.18",
-    "tailwindcss-animate": "^1.0.7"
+    "eslint-config-next": "14.2.18"
   }
 }
