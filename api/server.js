@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
@@ -2723,6 +2724,14 @@ class MidnightAPI {
   }
 
   start() {
+    // Debug: Environment variables check
+    console.log('🔍 Environment Check:');
+    console.log('  NODE_ENV:', process.env.NODE_ENV || 'not set');
+    console.log('  JWT_SECRET:', process.env.JWT_SECRET ? `${process.env.JWT_SECRET.substring(0, 10)}... (${process.env.JWT_SECRET.length} chars)` : '❌ NOT SET');
+    console.log('  PORT:', process.env.PORT || '3001');
+    console.log('  USER_DASHBOARD_ORIGIN:', process.env.USER_DASHBOARD_ORIGIN || 'not set');
+    console.log('');
+    
     this.app.listen(this.port, () => {
       console.log(`Midnight Web Panel API Server: http://localhost:${this.port}`);
       /*
