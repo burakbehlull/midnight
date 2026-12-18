@@ -1560,7 +1560,7 @@ function CommandPanelTab({ serverId }: { serverId: string }) {
     return matchesSearch && matchesCategory;
   });
 
-  const categories = [...new Set(commands.map((cmd: any) => cmd.category))];
+  const categories = Array.from(new Set(commands.map((cmd: any) => cmd.category)));
 
   if (loading) {
     return (
