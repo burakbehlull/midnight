@@ -1,85 +1,53 @@
 import mongoose from 'mongoose';
 
 const auditLogSchema = new mongoose.Schema({
-  admin: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Admin',
-    required: true
-  },
-  adminUsername: {
+  guildId: {
     type: String,
-    required: true
+    required: true,
+    index: true,
   },
+  userId: {
+    type: String,
+    required: true,
+  },
+  username: {
+    type: String,
+    required: true,
+  },
+  avatar: String,
   action: {
     type: String,
     required: true,
-    enum: [
-      // Auth actions
-      'login',
-      'logout',
-      'login_failed',
-      
-      // Admin management
-      'admin_created',
-      'admin_deleted',
-      'admin_updated',
-      'admin_role_changed',
-      'admin_activated',
-      'admin_deactivated',
-      
-      // Data access
-      'economy_viewed',
-      'economy_updated',
-      'economy_deleted',
-      'custom_command_created',
-      'custom_command_updated',
-      'custom_command_deleted',
-      
-      // Settings
-      'settings_updated',
-      
-      // Other
-      'unauthorized_access_attempt'
-    ]
   },
   details: {
+    type: String,
+    required: true,
+  },
+  category: {
+    type: String,
+    enum: ['settings', 'guard', 'moderation', 'commands', 'economy', 'admin'],
+    required: true,
+  },
+  metadata: {
     type: mongoose.Schema.Types.Mixed,
-    default: {}
-  },
-  targetAdmin: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Admin',
-    default: null
-  },
-  targetAdminUsername: {
-    type: String,
-    default: null
-  },
-  ip: {
-    type: String,
-    default: null
-  },
-  userAgent: {
-    type: String,
-    default: null
-  },
-  success: {
-    type: Boolean,
-    default: true
-  },
-  errorMessage: {
-    type: String,
-    default: null
+    default: {},
   },
   timestamp: {
     type: Date,
-    default: Date.now
-  }
+    default: Date.now,
+    index: true,
+  },
+}, {
+  timestamps: false,
 });
 
-// Index for faster queries
-auditLogSchema.index({ admin: 1, timestamp: -1 });
-auditLogSchema.index({ action: 1, timestamp: -1 });
-auditLogSchema.index({ timestamp: -1 });
+// Compound index for efficient queries
+auditLogSchema.index({ guildId: 1, timestamp: -1 });
+auditLogSchema.index({ guildId: 1, category: 1, timestamp: -1 });
 
-export default mongoose.model('AuditLog', auditLogSchema);
+// TTL index to auto-delete old logs after 90 days
+auditLogSchema.index({ timestamp: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
+
+const AuditLog = mongoose.model('AuditLog', auditLogSchema);
+
+export default AuditLog;

@@ -30,6 +30,11 @@ import authRouter from './routes/auth.js';
 import adminManagementRouter from './routes/adminManagement.js';
 import auditLogsRouter from './routes/auditLogs.js';
 import autoRoomRouter from './routes/autoRoom.js';
+import oauthRouter from './routes/oauth.js';
+import userRouter from './routes/user.js';
+import serverAdminsRouter from './routes/serverAdmins.js';
+import serverAuditLogsRouter from './routes/serverAuditLogs.js';
+import serversRouter from './routes/servers.js';
 import { corsMiddleware, apiLimiter } from './middleware/security.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -233,6 +238,10 @@ class MidnightAPI {
   }
 
   setupMiddleware() {
+    // Set Discord clients to Express app for route access
+    this.app.set('discordClient', this.client);
+    this.app.set('guardClient', this.guardClient);
+    
     // Güvenlik middleware'leri
     this.app.use(corsMiddleware);
     this.app.use(apiLimiter);
@@ -246,6 +255,17 @@ class MidnightAPI {
   setupRoutes() {
     // Auth Routes (Login/Logout/Verify)
     this.app.use('/api/auth', authRouter);
+    
+    // OAuth2 Routes (Discord)
+    this.app.use('/api/oauth', oauthRouter);
+    
+    // User Routes (Profile, Servers, Economy)
+    this.app.use('/api/user', userRouter);
+    
+    // Server Routes (Admins, Audit Logs, Settings, Stats)
+    this.app.use('/api/servers', serversRouter);
+    this.app.use('/api/servers', serverAdminsRouter);
+    this.app.use('/api/servers', serverAuditLogsRouter);
     
     // Admin Management Routes (Superadmin only)
     this.app.use('/api/admin-management', adminManagementRouter);

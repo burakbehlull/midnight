@@ -1,20 +1,59 @@
 import jwt from 'jsonwebtoken';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import mongoSanitize from 'express-mongo-sanitize';
 import { Admin, AuditLog } from '../../models/index.js';
 
-// CORS Middleware - Sadece izin verilen origin'lerden isteklere izin ver
+// JWT Secret validation - Production'da güçlü secret zorunlu
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  console.error('❌ SECURITY ERROR: JWT_SECRET must be at least 32 characters long');
+  console.error('❌ Set a strong JWT_SECRET in your .env file');
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET is required and must be strong in production');
+  }
+  console.warn('⚠️  Using weak JWT_SECRET in development mode - DO NOT use in production!');
+}
+
+// CORS Middleware - User Dashboard ve Admin Dashboard için ayrı origin kontrolü
 export const corsMiddleware = (req, res, next) => {
+  // User Dashboard ve Admin Dashboard origin'leri
+  const userDashboardOrigin = process.env.USER_DASHBOARD_ORIGIN || 'https://miguelitybot.vercel.app';
+  const adminDashboardOrigin = process.env.ADMIN_DASHBOARD_ORIGIN || 'http://localhost:8000';
+  
+  // Tüm izin verilen origin'ler
   const allowedOrigins = process.env.ALLOWED_ORIGINS 
     ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
-    : ['http://localhost:8000', 'http://localhost:3000'];
+    : [userDashboardOrigin, adminDashboardOrigin, 'http://localhost:3000'];
 
   const origin = req.headers.origin;
+  const isUserDashboard = origin === userDashboardOrigin;
+  const isAdminDashboard = origin === adminDashboardOrigin;
 
-  if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+  // Log incoming requests for debugging
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`[CORS] Request from: ${origin || 'no-origin'} → ${req.method} ${req.originalUrl}`);
+  }
+
+  // SECURITY FIX: Wildcard (*) kaldırıldı, sadece bilinen origin'lere izin
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    
+    // Origin tipini req'e ekle (middleware'ler için)
+    req.dashboardType = isUserDashboard ? 'user' : (isAdminDashboard ? 'admin' : 'unknown');
+  } else if (process.env.NODE_ENV !== 'production') {
+    // Development mode: Allow all origins for testing
     res.setHeader('Access-Control-Allow-Origin', origin || '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
+    req.dashboardType = 'dev';
+  } else {
+    // Production: Reject unknown origins
+    console.warn(`[Security] Rejected CORS request from unknown origin: ${origin}`);
+    req.dashboardType = 'blocked';
   }
 
   // Handle preflight
@@ -28,10 +67,37 @@ export const corsMiddleware = (req, res, next) => {
 // Rate Limiting - DDoS koruması
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 dakika
-  max: 100, // 15 dakikada maksimum 100 istek
+  max: 500, // 15 dakikada maksimum 500 istek
   message: { error: 'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.' },
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req, res) => {
+    // SECURITY FIX: IPv6-safe key generation using official helper
+    const user = req.admin?.username || req.user?.userId;
+    if (user) return `user:${user}`;
+    
+    // Use official ipKeyGenerator for IPv6 safety
+    return ipKeyGenerator(req, res);
+  },
+  skip: (req) => {
+    // Sadece health check endpoint'leri skip et
+    return req.originalUrl === '/api/health' || req.originalUrl === '/api/guard/health';
+  },
+});
+
+// Guard API için özel rate limit (daha düşük limit)
+export const guardApiLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 dakika
+  max: 100, // 1 dakikada 100 istek
+  message: { error: 'Guard API: Çok fazla istek. Lütfen bekleyin.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req, res) => {
+    // IPv6-safe key generation
+    const user = req.admin?.username || req.user?.userId;
+    if (user) return `guard-user:${user}`;
+    return ipKeyGenerator(req, res);
+  },
 });
 
 // Auth endpoint'leri için daha sıkı limit
@@ -39,7 +105,10 @@ export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 dakika
   max: 5, // 15 dakikada maksimum 5 login denemesi
   message: { error: 'Çok fazla giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.' },
-  skipSuccessfulRequests: true, // Başarılı istekleri sayma
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: ipKeyGenerator, // Use helper directly for auth
 });
 
 // JWT Token Doğrulama Middleware
@@ -51,7 +120,7 @@ export const verifyToken = async (req, res, next) => {
       return res.status(401).json({ error: 'Token bulunamadı. Lütfen giriş yapın.' });
     }
 
-    const jwtSecret = process.env.JWT_SECRET || 'your-secret-key-change-this';
+    const jwtSecret = JWT_SECRET || 'your-secret-key-change-this-in-production';
     const decoded = jwt.verify(token, jwtSecret);
 
     // Admin'i veritabanından kontrol et
@@ -69,13 +138,17 @@ export const verifyToken = async (req, res, next) => {
     req.admin = admin;
     next();
   } catch (error) {
+    // SECURITY FIX: Generic error messages, no stack trace
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ error: 'Token süresi dolmuş. Lütfen tekrar giriş yapın.' });
     }
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({ error: 'Geçersiz token.' });
     }
-    return res.status(500).json({ error: 'Token doğrulama hatası.' });
+    
+    // Log error but don't expose details to client
+    console.error('[Security] Token verification error:', error.message);
+    return res.status(401).json({ error: 'Token doğrulama hatası.' });
   }
 };
 
@@ -150,7 +223,9 @@ export const createAuditLog = async (admin, action, details = {}, targetAdmin = 
 
 // Token oluşturma helper
 export const generateToken = (admin) => {
-  const jwtSecret = process.env.JWT_SECRET || 'your-secret-key-change-this';
+  const jwtSecret = JWT_SECRET || 'your-secret-key-change-this-in-production';
+  
+  // SECURITY FIX: Daha kısa token süresi (1 saatten 30 dakikaya)
   return jwt.sign(
     { 
       id: admin._id, 
@@ -158,6 +233,39 @@ export const generateToken = (admin) => {
       role: admin.role 
     },
     jwtSecret,
-    { expiresIn: '7d' } // 7 gün geçerli
+    { expiresIn: '30m' } // 30 dakika (7 günden kısaltıldı)
   );
+};
+
+// NoSQL Injection koruması - Input sanitization
+export const sanitizeInput = (data) => {
+  if (typeof data === 'string') {
+    // Remove potential MongoDB operators
+    return data.replace(/[${}]/g, '');
+  }
+  if (typeof data === 'object' && data !== null) {
+    const sanitized = {};
+    for (const key in data) {
+      if (key.startsWith('$')) continue; // Skip MongoDB operators
+      sanitized[key] = sanitizeInput(data[key]);
+    }
+    return sanitized;
+  }
+  return data;
+};
+
+// Input validation helper
+export const validateObjectId = (id) => {
+  return /^[0-9a-fA-F]{24}$/.test(id);
+};
+
+// XSS Protection helper
+export const sanitizeString = (str) => {
+  if (typeof str !== 'string') return str;
+  return str
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/\//g, '&#x2F;');
 };

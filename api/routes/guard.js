@@ -1,4 +1,5 @@
 import express from 'express';
+import { guardApiLimiter } from '../middleware/security.js';
 
 import {
   GuildSettings,
@@ -136,8 +137,10 @@ function defaultCommandSettings(guildId, meta) {
 
 export default function createGuardRouter(guardClient) {
   const router = express.Router();
+  
+  // Guard API için özel rate limiter uygula (100 request/dakika)
+  router.use(guardApiLimiter);
 
- 
   router.get('/health', (req, res) => {
     const online = !!guardClient?.isReady?.();
     res.json({
