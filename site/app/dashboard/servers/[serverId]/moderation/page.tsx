@@ -7,7 +7,7 @@ import {
   Gavel, Shield, Users, BarChart3, Settings, 
   Trash2, MessageSquare, DollarSign, Search,
   Filter, Calendar, Ban, AlertTriangle, XCircle,
-  Clock, Info
+  Clock, Info, Save
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
