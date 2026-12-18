@@ -5,17 +5,24 @@ import { Admin, AuditLog } from '../../models/index.js';
 
 // JWT Secret validation - Admin API için
 const JWT_SECRET_ADMIN = process.env.JWT_SECRET_ADMIN?.trim();
+
+console.log('🔍 DEBUG - JWT_SECRET_ADMIN:');
+console.log('  Raw value:', process.env.JWT_SECRET_ADMIN);
+console.log('  After trim:', JWT_SECRET_ADMIN);
+console.log('  Length:', JWT_SECRET_ADMIN ? JWT_SECRET_ADMIN.length : 0);
+console.log('  Is 32+ chars:', JWT_SECRET_ADMIN ? JWT_SECRET_ADMIN.length >= 32 : false);
+
 if (!JWT_SECRET_ADMIN) {
   throw new Error('JWT_SECRET_ADMIN is required in .env file for Admin API');
 }
 
 // Minimum 16 karakter gerekli, 32+ önerilir
-if (JWT_SECRET_ADMIN.length < 16) {
+if (JWT_SECRET_ADMIN && JWT_SECRET_ADMIN.length < 16) {
   throw new Error('JWT_SECRET_ADMIN must be at least 16 characters long');
 }
 
 // 32 karakterden kısa ise uyarı ver ama çalışmaya devam et
-if (JWT_SECRET_ADMIN.length < 32) {
+if (JWT_SECRET_ADMIN && JWT_SECRET_ADMIN.length < 32) {
   console.warn('⚠️  WARNING: JWT_SECRET_ADMIN should be at least 32 characters for better security');
   console.warn(`⚠️  Current length: ${JWT_SECRET_ADMIN.length} characters`);
   console.warn('⚠️  Consider using a longer secret in production');

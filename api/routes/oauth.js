@@ -11,17 +11,24 @@ const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI || 'http://localhost:3000/
 
 // SECURITY: JWT Secret validation for User OAuth
 const JWT_SECRET_USER = process.env.JWT_SECRET_USER?.trim();
+
+console.log('🔍 DEBUG - JWT_SECRET_USER:');
+console.log('  Raw value:', process.env.JWT_SECRET_USER);
+console.log('  After trim:', JWT_SECRET_USER);
+console.log('  Length:', JWT_SECRET_USER ? JWT_SECRET_USER.length : 0);
+console.log('  Is 32+ chars:', JWT_SECRET_USER ? JWT_SECRET_USER.length >= 32 : false);
+
 if (!JWT_SECRET_USER) {
   throw new Error('JWT_SECRET_USER is required in .env file for User OAuth');
 }
 
 // Minimum 16 karakter gerekli, 32+ önerilir
-if (JWT_SECRET_USER.length < 16) {
+if (JWT_SECRET_USER && JWT_SECRET_USER.length < 16) {
   throw new Error('JWT_SECRET_USER must be at least 16 characters long');
 }
 
 // 32 karakterden kısa ise uyarı ver ama çalışmaya devam et
-if (JWT_SECRET_USER.length < 32) {
+if (JWT_SECRET_USER && JWT_SECRET_USER.length < 32) {
   console.warn('⚠️  WARNING: JWT_SECRET_USER should be at least 32 characters for better security');
   console.warn(`⚠️  Current length: ${JWT_SECRET_USER.length} characters`);
 }
