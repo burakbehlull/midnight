@@ -1,20 +1,20 @@
 import jwt from 'jsonwebtoken';
 
-// SECURITY FIX: JWT Secret validation
-const JWT_SECRET = process.env.JWT_SECRET?.trim();
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET is required in .env file');
+// SECURITY FIX: JWT Secret validation for User Dashboard
+const JWT_SECRET_USER = process.env.JWT_SECRET_USER?.trim();
+if (!JWT_SECRET_USER) {
+  throw new Error('JWT_SECRET_USER is required in .env file for User Dashboard');
 }
 
 // Minimum 16 karakter gerekli, 32+ önerilir
-if (JWT_SECRET.length < 16) {
-  throw new Error('JWT_SECRET must be at least 16 characters long');
+if (JWT_SECRET_USER.length < 16) {
+  throw new Error('JWT_SECRET_USER must be at least 16 characters long');
 }
 
 // 32 karakterden kısa ise uyarı ver ama çalışmaya devam et
-if (JWT_SECRET.length < 32) {
-  console.warn('⚠️  WARNING: JWT_SECRET should be at least 32 characters for better security');
-  console.warn(`⚠️  Current length: ${JWT_SECRET.length} characters`);
+if (JWT_SECRET_USER.length < 32) {
+  console.warn('⚠️  WARNING: JWT_SECRET_USER should be at least 32 characters for better security');
+  console.warn(`⚠️  Current length: ${JWT_SECRET_USER.length} characters`);
 }
 
 /**
@@ -35,8 +35,7 @@ export function authenticateJWT(req, res, next) {
   }
 
   try {
-    const jwtSecret = JWT_SECRET || 'fallback-secret-dev-only';
-    const decoded = jwt.verify(token, jwtSecret);
+    const decoded = jwt.verify(token, JWT_SECRET_USER);
     
     // Validate required fields
     if (!decoded.userId) {
@@ -144,7 +143,7 @@ export function optionalAuth(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET_USER);
     req.user = decoded;
   } catch (error) {
     // Token invalid but we don't block

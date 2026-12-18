@@ -2727,7 +2727,8 @@ class MidnightAPI {
     // Debug: Environment variables check
     console.log('🔍 Environment Check:');
     console.log('  NODE_ENV:', process.env.NODE_ENV || 'not set');
-    console.log('  JWT_SECRET:', process.env.JWT_SECRET ? `${process.env.JWT_SECRET.substring(0, 10)}... (${process.env.JWT_SECRET.length} chars)` : '❌ NOT SET');
+    console.log('  JWT_SECRET_USER:', process.env.JWT_SECRET_USER ? `${process.env.JWT_SECRET_USER.substring(0, 10)}... (${process.env.JWT_SECRET_USER.length} chars)` : '❌ NOT SET');
+    console.log('  JWT_SECRET_ADMIN:', process.env.JWT_SECRET_ADMIN ? `${process.env.JWT_SECRET_ADMIN.substring(0, 10)}... (${process.env.JWT_SECRET_ADMIN.length} chars)` : '❌ NOT SET');
     console.log('  PORT:', process.env.PORT || '3001');
     console.log('  USER_DASHBOARD_ORIGIN:', process.env.USER_DASHBOARD_ORIGIN || 'not set');
     console.log('');

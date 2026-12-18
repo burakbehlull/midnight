@@ -9,21 +9,21 @@ const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI || 'http://localhost:3000/auth/callback';
 
-// SECURITY: JWT Secret validation - no fallback allowed
-const JWT_SECRET = process.env.JWT_SECRET?.trim();
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET is required in .env file');
+// SECURITY: JWT Secret validation for User OAuth
+const JWT_SECRET_USER = process.env.JWT_SECRET_USER?.trim();
+if (!JWT_SECRET_USER) {
+  throw new Error('JWT_SECRET_USER is required in .env file for User OAuth');
 }
 
 // Minimum 16 karakter gerekli, 32+ önerilir
-if (JWT_SECRET.length < 16) {
-  throw new Error('JWT_SECRET must be at least 16 characters long');
+if (JWT_SECRET_USER.length < 16) {
+  throw new Error('JWT_SECRET_USER must be at least 16 characters long');
 }
 
 // 32 karakterden kısa ise uyarı ver ama çalışmaya devam et
-if (JWT_SECRET.length < 32) {
-  console.warn('⚠️  WARNING: JWT_SECRET should be at least 32 characters for better security');
-  console.warn(`⚠️  Current length: ${JWT_SECRET.length} characters`);
+if (JWT_SECRET_USER.length < 32) {
+  console.warn('⚠️  WARNING: JWT_SECRET_USER should be at least 32 characters for better security');
+  console.warn(`⚠️  Current length: ${JWT_SECRET_USER.length} characters`);
 }
 
 /**
@@ -87,7 +87,7 @@ router.post('/discord/callback', async (req, res) => {
         // ❌ REMOVED: discordAccessToken - security risk
         // ❌ REMOVED: discordRefreshToken - security risk
       },
-      JWT_SECRET,
+      JWT_SECRET_USER,
       { expiresIn: '24h' } // SECURITY FIX: Reduced from 7d to 24h
     );
 

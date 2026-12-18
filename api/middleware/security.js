@@ -3,21 +3,21 @@ import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import mongoSanitize from 'express-mongo-sanitize';
 import { Admin, AuditLog } from '../../models/index.js';
 
-// JWT Secret validation - Production'da güçlü secret zorunlu
-const JWT_SECRET = process.env.JWT_SECRET?.trim();
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET is required in .env file');
+// JWT Secret validation - Admin API için
+const JWT_SECRET_ADMIN = process.env.JWT_SECRET_ADMIN?.trim();
+if (!JWT_SECRET_ADMIN) {
+  throw new Error('JWT_SECRET_ADMIN is required in .env file for Admin API');
 }
 
 // Minimum 16 karakter gerekli, 32+ önerilir
-if (JWT_SECRET.length < 16) {
-  throw new Error('JWT_SECRET must be at least 16 characters long');
+if (JWT_SECRET_ADMIN.length < 16) {
+  throw new Error('JWT_SECRET_ADMIN must be at least 16 characters long');
 }
 
 // 32 karakterden kısa ise uyarı ver ama çalışmaya devam et
-if (JWT_SECRET.length < 32) {
-  console.warn('⚠️  WARNING: JWT_SECRET should be at least 32 characters for better security');
-  console.warn(`⚠️  Current length: ${JWT_SECRET.length} characters`);
+if (JWT_SECRET_ADMIN.length < 32) {
+  console.warn('⚠️  WARNING: JWT_SECRET_ADMIN should be at least 32 characters for better security');
+  console.warn(`⚠️  Current length: ${JWT_SECRET_ADMIN.length} characters`);
   console.warn('⚠️  Consider using a longer secret in production');
 }
 
@@ -127,8 +127,7 @@ export const verifyToken = async (req, res, next) => {
       return res.status(401).json({ error: 'Token bulunamadı. Lütfen giriş yapın.' });
     }
 
-    const jwtSecret = JWT_SECRET || 'your-secret-key-change-this-in-production';
-    const decoded = jwt.verify(token, jwtSecret);
+    const decoded = jwt.verify(token, JWT_SECRET_ADMIN);
 
     // Admin'i veritabanından kontrol et
     const admin = await Admin.findById(decoded.id).select('-password');
@@ -230,8 +229,6 @@ export const createAuditLog = async (admin, action, details = {}, targetAdmin = 
 
 // Token oluşturma helper
 export const generateToken = (admin) => {
-  const jwtSecret = JWT_SECRET || 'your-secret-key-change-this-in-production';
-  
   // SECURITY FIX: Daha kısa token süresi (1 saatten 30 dakikaya)
   return jwt.sign(
     { 
@@ -239,7 +236,7 @@ export const generateToken = (admin) => {
       username: admin.username, 
       role: admin.role 
     },
-    jwtSecret,
+    JWT_SECRET_ADMIN,
     { expiresIn: '30m' } // 30 dakika (7 günden kısaltıldı)
   );
 };
