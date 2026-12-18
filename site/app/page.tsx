@@ -86,9 +86,6 @@ export default function HomePage() {
             <Link href="/features" className="text-gray-400 hover:text-white transition-colors hidden md:block">
               Özellikler
             </Link>
-            <Link href="/features#docs" className="text-gray-400 hover:text-white transition-colors hidden md:block">
-              Dokümantasyon
-            </Link>
             <Link href="#bots" className="text-gray-400 hover:text-white transition-colors hidden md:block">
               Botlar
             </Link>
