@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
+  "env": {
+    "NEXT_PUBLIC_API_URL": "@api_url",
+    "NEXT_PUBLIC_DISCORD_CLIENT_ID": "@discord_client_id",
+    "NEXT_PUBLIC_DISCORD_REDIRECT_URI": "@discord_redirect_uri",
+    "NEXT_PUBLIC_MAIN_BOT_INVITE_URL": "@main_bot_invite",
+    "NEXT_PUBLIC_GUARD_BOT_INVITE_URL": "@guard_bot_invite",
+    "NEXT_PUBLIC_MAIN_BOT_ID": "@main_bot_id",
+    "NEXT_PUBLIC_GUARD_BOT_ID": "@guard_bot_id"
+  }
+}

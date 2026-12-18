@@ -8,3 +8,6 @@ docs
 dashboard/node_modules
 dashboard/dist
 dashboard/.vite
+
+.env.production
+.env.local
