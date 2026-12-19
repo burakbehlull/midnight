@@ -116,6 +116,14 @@ const Layout = ({ children }) => {
                       <span className="text-lg">👥</span>
                       <span>Admin Yönetimi</span>
                     </Link>
+                    <Link
+                      to="/panel-access"
+                      onClick={() => setShowDropdown(false)}
+                      className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors"
+                    >
+                      <span className="text-lg">🔐</span>
+                      <span>Panel Erişim Yönetimi</span>
+                    </Link>
                     <div className="border-t border-gray-700 my-2"></div>
                   </>
                 )}
