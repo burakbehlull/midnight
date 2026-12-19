@@ -19,7 +19,6 @@ function CallbackContent() {
   useEffect(() => {
     // Skip if already processed (React Strict Mode double render)
     if (hasProcessed.current) {
-      console.log('Callback already processed, skipping...');
       return;
     }
 
@@ -27,20 +26,16 @@ function CallbackContent() {
     const errorParam = searchParams.get('error');
     const errorDescription = searchParams.get('error_description');
 
-    console.log('Callback params:', { code, errorParam, errorDescription });
-
     if (errorParam) {
       const errorMsg = errorDescription 
         ? `${errorParam}: ${errorDescription}` 
         : `Discord OAuth Error: ${errorParam}`;
-      console.error('OAuth callback error:', { errorParam, errorDescription });
       setError(errorMsg);
       setTimeout(() => router.push('/auth/login'), 5000);
       return;
     }
 
     if (!code) {
-      console.error('No authorization code found in URL');
       setError('Yetkilendirme kodu bulunamadı.');
       setTimeout(() => router.push('/auth/login'), 5000);
       return;
@@ -53,10 +48,7 @@ function CallbackContent() {
 
   const handleCallback = async (code: string) => {
     try {
-      console.log('Sending code to backend:', code.substring(0, 10) + '...');
       const data = await authAPI.handleCallback(code);
-      
-      console.log('Backend response:', { hasToken: !!data.token, user: data.user });
       
       if (data.token) {
         // Store token in cookie
@@ -66,7 +58,6 @@ function CallbackContent() {
           secure: process.env.NODE_ENV === 'production',
         });
 
-        console.log('Token stored, redirecting to dashboard...');
         // Redirect to dashboard
         setTimeout(() => {
           router.push('/dashboard');
@@ -75,12 +66,8 @@ function CallbackContent() {
         throw new Error('Token alınamadı');
       }
     } catch (err: any) {
-      console.error('Callback error:', err);
-      console.error('Error response:', err.response?.data);
-      
       // Don't show error if we got the token anyway (race condition)
       if (Cookies.get('auth_token')) {
-        console.log('Token exists despite error, redirecting anyway...');
         setTimeout(() => {
           router.push('/dashboard');
         }, 1000);

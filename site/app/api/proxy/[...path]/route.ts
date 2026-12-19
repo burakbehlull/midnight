@@ -85,7 +85,6 @@ async function proxyRequest(
       },
     });
   } catch (error: any) {
-    console.error('Proxy error:', error);
     return NextResponse.json(
       { error: 'Backend request failed', details: error.message },
       { status: 500 }
