@@ -18,7 +18,7 @@ export default {
 
     const ctrl = await manager.authority.checkOwnerAndBotOwners();
 
-    if (!ctrl) return message.reply('❌ Bu paneli kullanmak için **Administrator** yetkisine sahip olmalısın.').catch(() => {});
+    if (!ctrl) return message.reply('❌ Bu paneli kullanmak için **Owner** olmalısın.').catch(() => {});
     
 
     await settingsPanel.openSettingsPanel(client, message, manager);
