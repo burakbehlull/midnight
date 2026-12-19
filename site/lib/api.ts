@@ -1,7 +1,10 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+// Use Vercel proxy to avoid Mixed Content errors
+const API_URL = process.env.NODE_ENV === 'production' 
+  ? '/api/proxy'  // Vercel proxy (HTTPS)
+  : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'; // Local dev
 
 export const api = axios.create({
   baseURL: API_URL,
