@@ -15,7 +15,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { api } from '@/lib/api';
 import toast from 'react-hot-toast';
 
-type GuardTab = 'settings' | 'logs' | 'moderators' | 'backups' | 'commands';
+type GuardTab = 'settings' | 'logs' | 'moderators' | 'backups' | 'commands' | 'panel-access';
 
 export default function GuardPage() {
   const params = useParams();
@@ -28,7 +28,7 @@ export default function GuardPage() {
     { id: 'moderators', label: '👮 Moderatörler', icon: Users },
     { id: 'backups', label: '💾 Yedekler', icon: Archive },
     { id: 'commands', label: '🔑 Komut Yetkileri', icon: Key },
-    { id: 'panel-access', label: '👥 Panel Erişimi', icon: Users },
+    { id: 'panel-access', label: '🔐 Panel Erişimi', icon: UserPlus },
   ];
 
   return (
