@@ -50,6 +50,8 @@ const settingsSchema = new mongoose.Schema({
 
   safeUsers: { type: [String], default: [] },
   
+  // Panel erişim izni
+  panelAllowedUsers: { type: [String], default: [] },
   
   logChannelId: { type: String, default: null }
   

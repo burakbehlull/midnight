@@ -98,6 +98,8 @@ async function renderView(ctx) {
       return renderSettingPage(ctx, ctx.state.page);
     case 'auth':
       return await renderAuth(ctx);
+    case 'panel_access':
+      return await renderPanelAccess(ctx);
     default:
       return renderMain(ctx);
   }
@@ -122,14 +124,16 @@ function renderMain(ctx) {
     .setDescription(
       'Sunucunun tüm ayarlarını tek yerden yönet.\n\n' +
       lines + '\n' +
-      '**Yetki Ayarları** — Güvenli kişi/rol ve komut yetki sistemleri'
+      '**Yetki Ayarları** — Güvenli kişi/rol ve komut yetki sistemleri\n' +
+      '**Panel Erişim İzni** — Panele erişebilecek kullanıcıları yönet'
     )
     .setFooter({ text: ctx.message.guild.name, iconURL: ctx.message.guild.iconURL() || undefined })
     .setTimestamp();
 
   const options = [
     ...Object.values(SETTING_PAGES).map(p => ({ label: p.label, value: p.id, emoji: p.emoji })),
-    { label: 'Yetki Ayarları', value: 'auth', emoji: '🛡️' }
+    { label: 'Yetki Ayarları', value: 'auth', emoji: '🛡️' },
+    { label: 'Panel Erişim İzni', value: 'panel_access', emoji: '👥' }
   ];
 
   const select = new StringSelectMenuBuilder()
@@ -307,6 +311,73 @@ function renderAuth(ctx) {
   );
 
   return { embeds: [withNote(ctx, embed)], components: [toggleRow, roleRow, userRow, navRow] };
+}
+
+/**
+ * Panel Erişim İzni Yönetimi
+ */
+async function renderPanelAccess(ctx) {
+  const { Settings } = await import('../models/index.js');
+  const settings = await Settings.findOne({ guildId: ctx.message.guild.id });
+  const allowedUsers = settings?.panelAllowedUsers || [];
+  
+  // Yönetim yetkisi kontrolü (sadece owner + bot owner)
+  const canManage = await ctx.manager.authority.checkPanelManagementPermission();
+  
+  const userList = allowedUsers.length > 0
+    ? allowedUsers.slice(0, 20).map((id, index) => `${index + 1}. <@${id}>`).join('\n')
+    : '❌ Henüz izin verilmiş kullanıcı yok.';
+  
+  const moreText = allowedUsers.length > 20 ? `\n*... ve ${allowedUsers.length - 20} kişi daha*` : '';
+
+  const embed = new EmbedBuilder()
+    .setColor(COLORS.main)
+    .setTitle('👥 Panel Erişim İzni')
+    .setDescription(
+      'Bu panele erişebilecek kullanıcıları yönet.\n\n' +
+      '**İzinli Kullanıcılar:**\n' +
+      userList + moreText +
+      '\n\n**Varsayılan Erişim:**\n' +
+      `• Sunucu Owner: <@${ctx.message.guild.ownerId}>\n` +
+      '• Bot Owner\'ları\n\n' +
+      (canManage 
+        ? '✅ **Kullanıcı ekle/çıkar yetkisine sahipsiniz.**'
+        : '⚠️ **Sadece görüntüleme yetkisine sahipsiniz.**\n*Kullanıcı eklemek için Owner olmalısınız.*')
+    )
+    .setFooter({ text: `Toplam: ${allowedUsers.length} izinli kullanıcı` })
+    .setTimestamp();
+
+  const rows = [];
+  
+  // Kullanıcı ekle/çıkar menüleri (sadece owner + bot owner görebilir)
+  if (canManage) {
+    const userAddRow = new ActionRowBuilder().addComponents(
+      new UserSelectMenuBuilder()
+        .setCustomId('sp_panel_add_users')
+        .setPlaceholder('Kullanıcı ekle (panel erişimi ver)')
+        .setMinValues(1).setMaxValues(10)
+    );
+    rows.push(userAddRow);
+
+    if (allowedUsers.length > 0) {
+      const userRemoveRow = new ActionRowBuilder().addComponents(
+        new UserSelectMenuBuilder()
+          .setCustomId('sp_panel_remove_users')
+          .setPlaceholder('Kullanıcı çıkar (panel erişimini kaldır)')
+          .setMinValues(1).setMaxValues(10)
+      );
+      rows.push(userRemoveRow);
+    }
+  }
+
+  const navRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('sp_panel_refresh').setLabel('🔄 Yenile').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('sp_back').setLabel('🔙 Ana Menü').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('sp_close').setLabel('Kapat').setEmoji('🗑️').setStyle(ButtonStyle.Danger)
+  );
+  rows.push(navRow);
+
+  return { embeds: [withNote(ctx, embed)], components: rows };
 }
 
 async function refresh(ctx) {
@@ -498,6 +569,85 @@ async function handleInteraction(ctx, i) {
     if (added) parts.push(`${added} eklendi`);
     if (removed) parts.push(`${removed} çıkarıldı`);
     ctx.note = `${isRole ? 'Güvenli roller' : 'Güvenli kullanıcılar'} · ${parts.join(', ') || 'Değişiklik yok'} · Toplam **${finalList.length}**`;
+    await i.update(await renderView(ctx));
+    return;
+  }
+
+  // Panel Access - Yenile butonu
+  if (id === 'sp_panel_refresh') {
+    ctx.state.page = 'panel_access';
+    await i.update(await renderView(ctx));
+    return;
+  }
+
+  // Panel Access - Kullanıcı Ekleme
+  if (id === 'sp_panel_add_users') {
+    const { Settings } = await import('../models/index.js');
+    
+    let added = 0;
+    let skipped = 0;
+    const skippedReasons = [];
+
+    for (const userId of i.values) {
+      // Bot kontrolü
+      const user = await ctx.client.users.fetch(userId).catch(() => null);
+      if (user?.bot) {
+        skipped++;
+        skippedReasons.push(`<@${userId}> (bot)`);
+        continue;
+      }
+
+      // Owner kontrolü
+      if (userId === ctx.message.guild.ownerId) {
+        skipped++;
+        skippedReasons.push(`<@${userId}> (zaten owner)`);
+        continue;
+      }
+
+      // Ekle
+      const result = await Settings.findOneAndUpdate(
+        { guildId: ctx.message.guild.id },
+        { $addToSet: { panelAllowedUsers: userId } },
+        { upsert: true, new: true }
+      );
+
+      // Gerçekten eklendi mi kontrol et
+      const prevSettings = await Settings.findOne({ guildId: ctx.message.guild.id }).lean();
+      const wasAlreadyThere = prevSettings?.panelAllowedUsers?.includes(userId);
+      
+      if (!wasAlreadyThere) added++;
+      else { skipped++; skippedReasons.push(`<@${userId}> (zaten listede)`); }
+    }
+
+    ctx.settings = await Settings.findOne({ guildId: ctx.message.guild.id });
+
+    const parts = [];
+    if (added) parts.push(`${added} eklendi`);
+    if (skipped) parts.push(`${skipped} atlandı`);
+    ctx.note = `✅ Panel erişimi · ${parts.join(', ')} · Toplam **${ctx.settings.panelAllowedUsers?.length || 0}**`;
+    if (skippedReasons.length > 0 && skippedReasons.length <= 3) {
+      ctx.note += `\n⚠️ Atlanan: ${skippedReasons.join(', ')}`;
+    }
+    await i.update(await renderView(ctx));
+    return;
+  }
+
+  // Panel Access - Kullanıcı Çıkarma
+  if (id === 'sp_panel_remove_users') {
+    const { Settings } = await import('../models/index.js');
+    
+    let removed = 0;
+    for (const userId of i.values) {
+      await Settings.findOneAndUpdate(
+        { guildId: ctx.message.guild.id },
+        { $pull: { panelAllowedUsers: userId } }
+      );
+      removed++;
+    }
+
+    ctx.settings = await Settings.findOne({ guildId: ctx.message.guild.id });
+
+    ctx.note = `✅ Panel erişimi kaldırıldı · ${removed} kullanıcı · Toplam **${ctx.settings.panelAllowedUsers?.length || 0}**`;
     await i.update(await renderView(ctx));
     return;
   }

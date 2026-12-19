@@ -133,6 +133,8 @@ const guildSettingsSchema = new mongoose.Schema({
 
   permissionsLocked: { type: Boolean, default: false },
 
+  guardPanelAllowedUsers: { type: [String], default: [] },
+
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

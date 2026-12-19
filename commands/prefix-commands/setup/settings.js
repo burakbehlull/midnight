@@ -16,7 +16,7 @@ export default {
   async execute(client, message) {
     const manager = new Manager(client, { action: message });
 
-    const ctrl = await manager.authority.checkOwnerAndBotOwners();
+    const ctrl = await manager.authority.checkPanelAccess('mod');
 
     if (!ctrl) return message.reply('❌ Bu paneli kullanmak için **Owner** olmalısın.').catch(() => {});
     

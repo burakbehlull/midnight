@@ -5,11 +5,12 @@ import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   Shield, Save, Settings, FileText, Archive, 
-  Users, Key, AlertTriangle, Info, Calendar
+  Users, Key, AlertTriangle, Info, Calendar, UserPlus, Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { api } from '@/lib/api';
 import toast from 'react-hot-toast';
@@ -27,6 +28,7 @@ export default function GuardPage() {
     { id: 'moderators', label: '👮 Moderatörler', icon: Users },
     { id: 'backups', label: '💾 Yedekler', icon: Archive },
     { id: 'commands', label: '🔑 Komut Yetkileri', icon: Key },
+    { id: 'panel-access', label: '👥 Panel Erişimi', icon: Users },
   ];
 
   return (
@@ -86,6 +88,7 @@ export default function GuardPage() {
         {activeTab === 'moderators' && <GuardModeratorsTab serverId={serverId} />}
         {activeTab === 'backups' && <GuardBackupsTab serverId={serverId} />}
         {activeTab === 'commands' && <GuardCommandsTab serverId={serverId} />}
+        {activeTab === 'panel-access' && <GuardPanelAccessTab serverId={serverId} />}
       </motion.div>
     </div>
   );
@@ -730,6 +733,207 @@ function GuardCommandsTab({ serverId }: { serverId: string }) {
         <Key className="w-16 h-16 mx-auto mb-4 text-gray-400" />
         <h3 className="text-xl font-semibold mb-2">Komut Yetkileri</h3>
         <p className="text-gray-400">Guard komut yetkileri yakında eklenecek</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ========== GUARD PANEL ACCESS TAB ========== */
+function GuardPanelAccessTab({ serverId }: { serverId: string }) {
+  const [loading, setLoading] = useState(true);
+  const [allowedUsers, setAllowedUsers] = useState<string[]>([]);
+  const [newUserId, setNewUserId] = useState('');
+  const [adding, setAdding] = useState(false);
+
+  useEffect(() => {
+    loadPanelAccess();
+  }, [serverId]);
+
+  const loadPanelAccess = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/api/servers/${serverId}/guard/panel-access`);
+      setAllowedUsers(response.data.guardPanelAllowedUsers || []);
+    } catch (error: any) {
+      console.error('Load guard panel access error:', error);
+      toast.error('Guard panel erişim bilgileri yüklenemedi');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddUser = async () => {
+    const userId = newUserId.replace(/[<@!>]/g, '').trim();
+    
+    if (!/^\d{17,20}$/.test(userId)) {
+      toast.error('Geçersiz kullanıcı ID\'si!');
+      return;
+    }
+
+    if (allowedUsers.includes(userId)) {
+      toast.error('Bu kullanıcı zaten listede!');
+      return;
+    }
+
+    try {
+      setAdding(true);
+      await api.post(`/api/servers/${serverId}/guard/panel-access/add`, { userId });
+      setAllowedUsers([...allowedUsers, userId]);
+      setNewUserId('');
+      toast.success('Kullanıcı eklendi!');
+    } catch (error: any) {
+      console.error('Add user error:', error);
+      toast.error(error.response?.data?.message || 'Kullanıcı eklenemedi');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleRemoveUser = async (userId: string) => {
+    try {
+      await api.post(`/api/servers/${serverId}/guard/panel-access/remove`, { userId });
+      setAllowedUsers(allowedUsers.filter(id => id !== userId));
+      toast.success('Kullanıcı çıkarıldı!');
+    } catch (error: any) {
+      console.error('Remove user error:', error);
+      toast.error(error.response?.data?.message || 'Kullanıcı çıkarılamadı');
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card className="bg-white/5 border-white/10">
+        <CardContent className="p-12 text-center">
+          <LoadingSpinner size="lg" text="Panel erişim bilgileri yükleniyor..." />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="bg-white/5 border-white/10">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Users className="w-6 h-6" />
+          Guard Panel Erişim İzni
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-4">
+          <p className="text-sm text-purple-200">
+            Bu panele erişebilecek kullanıcıları yönetin. İzinli kullanıcılar guard panelinin tüm özelliklerini kullanabilir, ancak panel erişim iznini sadece Owner ve Bot Owner yönetebilir.
+          </p>
+        </div>
+
+        {/* Add User Section */}
+        <div className="space-y-3">
+          <Label className="text-base font-semibold">Yeni Kullanıcı Ekle</Label>
+          <div className="flex gap-2">
+            <Input
+              value={newUserId}
+              onChange={(e) => setNewUserId(e.target.value)}
+              placeholder="Kullanıcı ID'si (örn: 123456789012345678)"
+              className="bg-white/5 border-white/10 flex-1"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !adding) {
+                  handleAddUser();
+                }
+              }}
+            />
+            <Button
+              onClick={handleAddUser}
+              disabled={adding || !newUserId.trim()}
+              className="bg-green-500 hover:bg-green-600"
+            >
+              {adding ? (
+                <LoadingSpinner size="sm" />
+              ) : (
+                <>
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Ekle
+                </>
+              )}
+            </Button>
+          </div>
+          <p className="text-xs text-gray-400">
+            💡 Kullanıcının Discord ID'sini buraya girin. Kullanıcı ID'sini öğrenmek için Discord'da geliştirici modunu açın ve kullanıcıya sağ tıklayıp "ID'yi Kopyala" seçeneğini kullanın.
+          </p>
+        </div>
+
+        {/* User List Section */}
+        <div className="border-t border-white/10 pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold flex items-center gap-2">
+              <Users className="w-5 h-5" />
+              İzinli Kullanıcılar ({allowedUsers.length})
+            </h3>
+            <Button
+              onClick={loadPanelAccess}
+              size="sm"
+              variant="outline"
+              className="border-white/10 hover:bg-white/5"
+            >
+              🔄 Yenile
+            </Button>
+          </div>
+
+          {allowedUsers.length === 0 ? (
+            <div className="text-center py-12 bg-white/5 rounded-lg border border-white/10">
+              <Users className="w-16 h-16 mx-auto mb-4 text-gray-400 opacity-50" />
+              <p className="text-gray-400 mb-2">Henüz izin verilmiş kullanıcı yok</p>
+              <p className="text-sm text-gray-500">
+                Yukarıdaki formu kullanarak kullanıcı ekleyin
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {allowedUsers.map((userId, index) => (
+                <motion.div
+                  key={userId}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="flex items-center justify-between p-4 rounded-lg bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 hover:border-purple-500/40 transition-all group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                      <Users className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <div className="font-mono text-sm font-medium">{userId}</div>
+                      <div className="text-xs text-gray-400">Kullanıcı ID</div>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => handleRemoveUser(userId)}
+                    size="sm"
+                    variant="outline"
+                    className="border-red-500/30 hover:bg-red-500/20 hover:border-red-500/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2 text-red-400" />
+                    Çıkar
+                  </Button>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Info Box */}
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-blue-200">
+              <p className="font-semibold mb-1">ℹ️ Önemli Bilgiler</p>
+              <ul className="space-y-1 text-xs">
+                <li>• Sunucu owner'ı ve bot owner'ları her zaman guard paneline erişebilir</li>
+                <li>• İzinli kullanıcılar panelin tüm özelliklerini kullanabilir</li>
+                <li>• Sadece owner ve bot owner, kullanıcı ekleyip çıkarabilir</li>
+                <li>• Discord Bot (.guard-panel komutu) ile de yönetilebilir</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

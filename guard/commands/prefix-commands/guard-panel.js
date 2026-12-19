@@ -38,15 +38,19 @@ export default {
   async execute(client, message, args = []) {
     try {
       const guild = message.guild;
-      const member = message.member;
 
       if (!client.permissionsManager) {
         return await message.reply('❌ Guard sistemi henüz yüklenmedi!');
       }
 
-      const isOwner = await client.permissionsManager.isOwner(guild.id, member.id);
-      if (!isOwner && !member.permissions.has(PermissionFlagsBits.Administrator)) {
-        return await message.reply('❌ Bu komutu kullanmak için yetkiniz yok!');
+      // Guard panel erişim kontrolü
+      const Manager = (await import('../../../managers/index.js')).default;
+      const manager = new Manager(client, { action: message });
+      
+      const hasAccess = await manager.authority.checkPanelAccess('guard');
+
+      if (!hasAccess) {
+        return await message.reply('❌ Bu paneli kullanmak için yetkiniz yok!');
       }
 
       const embed = await this.createMainPanelEmbed(client, guild.id);
@@ -187,6 +191,12 @@ export default {
           description: 'Anti-spam ve anti-reklam eşikleri',
           value: 'antispam_settings',
           emoji: '🚨'
+        },
+        {
+          label: 'Panel Erişim İzni',
+          description: 'Panele erişebilecek kullanıcıları yönet',
+          value: 'panel_access_settings',
+          emoji: '👥'
         }
       ]);
 
@@ -249,6 +259,8 @@ export default {
         await this.showCommandPermissionList(client, interaction, guild);
       } else if (selected === 'antispam_settings') {
         await this.showAntiSpamSettings(client, interaction, guild);
+      } else if (selected === 'panel_access_settings') {
+        await this.showPanelAccessSettings(client, interaction, guild);
       }
     }
     
@@ -446,6 +458,22 @@ export default {
     
     else if (customId.startsWith('cmdperm_') || customId.startsWith('modal_cmdperm_')) {
       await this.handleCommandPermissionAction(client, interaction, guild);
+    }
+    
+    else if (customId === 'guard_panel_add_user') {
+      await this.showGuardPanelAddUserModal(interaction);
+    }
+    else if (customId === 'guard_panel_remove_user') {
+      await this.showGuardPanelRemoveUserModal(interaction, guild);
+    }
+    else if (customId === 'guard_panel_refresh_access') {
+      await this.showPanelAccessSettings(client, interaction, guild);
+    }
+    else if (customId === 'modal_guard_panel_add_user') {
+      await this.handleGuardPanelAddUser(client, interaction, guild);
+    }
+    else if (customId.startsWith('guard_panel_remove_user_select:')) {
+      await this.handleGuardPanelRemoveUser(client, interaction, guild);
     }
     
     else if (customId === 'show_safe_users') {
@@ -2193,5 +2221,266 @@ export default {
       default:
         return;
     }
+  },
+
+  /**
+   * Panel Erişim İzni Ayarları
+   */
+  async showPanelAccessSettings(client, interaction, guild) {
+    const { default: GuildSettings } = await import('../../../guard/models/GuildSettings.js');
+    const settings = await GuildSettings.findOne({ guildId: guild.id });
+    const allowedUsers = settings?.guardPanelAllowedUsers || [];
+    
+    // Yönetim yetkisi kontrolü
+    const Manager = (await import('../../../managers/index.js')).default;
+    const manager = new Manager(client, { action: interaction });
+    const canManage = await manager.authority.checkPanelManagementPermission();
+    
+    const userList = allowedUsers.length > 0
+      ? allowedUsers.slice(0, 20).map((id, idx) => `${idx + 1}. <@${id}>`).join('\n')
+      : '❌ Henüz izin verilmiş kullanıcı yok.';
+    
+    const moreText = allowedUsers.length > 20 ? `\n*... ve ${allowedUsers.length - 20} kişi daha*` : '';
+
+    const embed = new EmbedBuilder()
+      .setColor('#2b2d31')
+      .setTitle('👥 Guard Panel Erişim İzni')
+      .setDescription(
+        'Bu panele erişebilecek kullanıcıları yönet.\n\n' +
+        '**İzinli Kullanıcılar:**\n' +
+        userList + moreText +
+        '\n\n**Varsayılan Erişim:**\n' +
+        `• Sunucu Owner: <@${guild.ownerId}>\n` +
+        '• Bot Owner\'ları\n\n' +
+        (canManage 
+          ? '✅ **Kullanıcı ekle/çıkar yetkisine sahipsiniz.**'
+          : '⚠️ **Sadece görüntüleme yetkisine sahipsiniz.**\n*Kullanıcı eklemek için Owner olmalısınız.*')
+      )
+      .setFooter({ text: `Toplam: ${allowedUsers.length} izinli kullanıcı` })
+      .setTimestamp();
+
+    const rows = [];
+    
+    if (canManage) {
+      rows.push(
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId('guard_panel_add_user')
+            .setLabel('Kullanıcı Ekle')
+            .setStyle(ButtonStyle.Success)
+            .setEmoji('➕')
+        )
+      );
+
+      if (allowedUsers.length > 0) {
+        rows.push(
+          new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+              .setCustomId('guard_panel_remove_user')
+              .setLabel('Kullanıcı Çıkar')
+              .setStyle(ButtonStyle.Danger)
+              .setEmoji('➖')
+          )
+        );
+      }
+    }
+
+    rows.push(
+      new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId('guard_panel_refresh_access')
+          .setLabel('Yenile')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('🔄'),
+        new ButtonBuilder()
+          .setCustomId('back_to_main')
+          .setLabel('Ana Menü')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('🔙')
+      )
+    );
+
+    if (interaction.deferred || interaction.replied) {
+      await interaction.editReply({ embeds: [embed], components: rows });
+    } else {
+      await interaction.update({ embeds: [embed], components: rows });
+    }
+  },
+
+  async showGuardPanelAddUserModal(interaction) {
+    const modal = new ModalBuilder()
+      .setCustomId('modal_guard_panel_add_user')
+      .setTitle('Panel Erişim İzni Ekle');
+
+    const input = new TextInputBuilder()
+      .setCustomId('user_ids')
+      .setLabel('Kullanıcı ID\'leri')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('Kullanıcı ID\'lerini virgülle ayırarak veya alt alta girin\nÖrn: 123456789, 987654321')
+      .setRequired(true)
+      .setMinLength(17)
+      .setMaxLength(500);
+
+    modal.addComponents(new ActionRowBuilder().addComponents(input));
+    await interaction.showModal(modal);
+  },
+
+  async showGuardPanelRemoveUserModal(interaction, guild) {
+    const { default: GuildSettings } = await import('../../../guard/models/GuildSettings.js');
+    const settings = await GuildSettings.findOne({ guildId: guild.id });
+    const allowedUsers = settings?.guardPanelAllowedUsers || [];
+
+    if (allowedUsers.length === 0) {
+      return interaction.reply({
+        content: '❌ İzin verilmiş kullanıcı bulunmuyor!',
+        ephemeral: true
+      });
+    }
+
+    const selectMenu = new StringSelectMenuBuilder()
+      .setCustomId('guard_panel_remove_user_select:remove')
+      .setPlaceholder('Çıkarılacak kullanıcı seç...')
+      .setMinValues(1)
+      .setMaxValues(Math.min(allowedUsers.length, 25))
+      .addOptions(
+        allowedUsers.slice(0, 25).map(userId => ({
+          label: `${userId}`,
+          description: `Kullanıcı: ${userId}`,
+          value: userId,
+          emoji: '👤'
+        }))
+      );
+
+    const row1 = new ActionRowBuilder().addComponents(selectMenu);
+    const row2 = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('guard_panel_refresh_access')
+        .setLabel('İptal')
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji('↩️')
+    );
+
+    await interaction.reply({
+      content: '⚠️ Çıkarmak istediğiniz kullanıcıları seçin:',
+      components: [row1, row2],
+      ephemeral: true
+    });
+  },
+
+  async handleGuardPanelAddUser(client, interaction, guild) {
+    // Yetki kontrolü
+    const Manager = (await import('../../../managers/index.js')).default;
+    const manager = new Manager(client, { action: interaction });
+    const canManage = await manager.authority.checkPanelManagementPermission();
+
+    if (!canManage) {
+      return interaction.reply({
+        content: '❌ Bu işlemi sadece sunucu owner\'ı veya bot owner\'ı yapabilir!',
+        ephemeral: true
+      });
+    }
+
+    const userInput = interaction.fields.getTextInputValue('user_ids');
+    const userIds = userInput
+      .split(/[\s,;\n]+/)
+      .map(id => id.replace(/[<@!>]/g, '').trim())
+      .filter(id => /^\d{17,20}$/.test(id));
+
+    if (userIds.length === 0) {
+      return interaction.reply({
+        content: '❌ Geçerli kullanıcı ID\'si bulunamadı!',
+        ephemeral: true
+      });
+    }
+
+    const { default: GuildSettings } = await import('../../../guard/models/GuildSettings.js');
+    let settings = await GuildSettings.findOne({ guildId: guild.id });
+    
+    if (!settings) {
+      settings = new GuildSettings({ guildId: guild.id });
+    }
+
+    if (!settings.guardPanelAllowedUsers) {
+      settings.guardPanelAllowedUsers = [];
+    }
+
+    const added = [];
+    const skipped = [];
+    
+    for (const userId of userIds) {
+      if (settings.guardPanelAllowedUsers.includes(userId)) {
+        skipped.push(userId);
+      } else {
+        settings.guardPanelAllowedUsers.push(userId);
+        added.push(userId);
+      }
+    }
+
+    await settings.save();
+    
+    // Cache'i güncelle
+    if (client.permissionsManager) {
+      client.permissionsManager.updateCache(guild.id, settings);
+    }
+
+    let message = '';
+    if (added.length > 0) {
+      message += `✅ **${added.length} kullanıcı eklendi:**\n${added.map(id => `<@${id}>`).join(', ')}\n`;
+    }
+    if (skipped.length > 0) {
+      message += `\n⚠️ **${skipped.length} kullanıcı zaten listede:**\n${skipped.map(id => `<@${id}>`).join(', ')}`;
+    }
+
+    await interaction.reply({
+      content: message,
+      ephemeral: true
+    });
+  },
+
+  async handleGuardPanelRemoveUser(client, interaction, guild) {
+    // Yetki kontrolü
+    const Manager = (await import('../../../managers/index.js')).default;
+    const manager = new Manager(client, { action: interaction });
+    const canManage = await manager.authority.checkPanelManagementPermission();
+
+    if (!canManage) {
+      return interaction.reply({
+        content: '❌ Bu işlemi sadece sunucu owner\'ı veya bot owner\'ı yapabilir!',
+        ephemeral: true
+      });
+    }
+
+    const userIds = interaction.values;
+    
+    const { default: GuildSettings } = await import('../../../guard/models/GuildSettings.js');
+    const settings = await GuildSettings.findOne({ guildId: guild.id });
+
+    if (!settings || !settings.guardPanelAllowedUsers) {
+      return interaction.reply({
+        content: '❌ İzin verilmiş kullanıcı bulunmuyor!',
+        ephemeral: true
+      });
+    }
+
+    const removed = [];
+    for (const userId of userIds) {
+      const index = settings.guardPanelAllowedUsers.indexOf(userId);
+      if (index !== -1) {
+        settings.guardPanelAllowedUsers.splice(index, 1);
+        removed.push(userId);
+      }
+    }
+
+    await settings.save();
+    
+    // Cache'i güncelle
+    if (client.permissionsManager) {
+      client.permissionsManager.updateCache(guild.id, settings);
+    }
+
+    await interaction.reply({
+      content: `✅ **${removed.length} kullanıcı çıkarıldı:**\n${removed.map(id => `<@${id}>`).join(', ')}`,
+      ephemeral: true
+    });
   }
 };

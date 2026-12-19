@@ -150,6 +150,60 @@ class PermissionsManager {
     return isBotOwner || leon || miguel || selects;
   }
 
+  /**
+   * Panel erişim kontrolü - Owner + Bot Owners + İzin verilen kullanıcılar
+   * @param {string} panelType - 'mod' veya 'guard'
+   * @returns {Promise<boolean>}
+   */
+  async checkPanelAccess(panelType = 'mod') {
+    const userId = this.user?.id;
+    const guildId = this.guild?.id;
+    
+    if (!userId || !guildId) return false;
+    
+    // 1. Bot Owner kontrolü
+    const isBotOwner = await this.checkIsBotOwners();
+    if (isBotOwner) return true;
+    
+    // 2. Sunucu Owner kontrolü
+    const isGuildOwner = await this.isGuildOwner();
+    if (isGuildOwner) return true;
+    
+    // 3. İzin listesi kontrolü
+    try {
+      if (panelType === 'mod') {
+        const { Settings } = await import('../models/index.js');
+        const settings = await Settings.findOne({ guildId }).lean();
+        return settings?.panelAllowedUsers?.includes(userId) || false;
+        
+      } else if (panelType === 'guard') {
+        const { default: GuildSettings } = await import('../guard/models/GuildSettings.js');
+        const guardSettings = await GuildSettings.findOne({ guildId }).lean();
+        return guardSettings?.guardPanelAllowedUsers?.includes(userId) || false;
+      }
+    } catch (error) {
+      console.error(`[PANEL ACCESS] ${panelType} kontrolü hatası:`, error);
+      return false;
+    }
+    
+    return false;
+  }
+
+  /**
+   * Panel yönetim yetkisi kontrolü - Sadece Owner + Bot Owners
+   * Kullanıcı ekleme/çıkarma yetkisi için
+   * @returns {Promise<boolean>}
+   */
+  async checkPanelManagementPermission() {
+    const isBotOwner = await this.checkIsBotOwners();
+    if (isBotOwner) return true;
+    
+    const isGuildOwner = await this.isGuildOwner();
+    if (isGuildOwner) return true;
+    
+    return false;
+  }
+
  
   async canModerate(executor, target) {
     if (!executor || !target || !this.guild) return false;

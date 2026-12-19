@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Save, Settings as SettingsIcon } from 'lucide-react';
+import { Save, Settings as SettingsIcon, Users, Trash2, UserPlus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { api } from '@/lib/api';
+import toast from 'react-hot-toast';
 
 export default function ServerSettingsPage() {
   const params = useParams();
@@ -136,6 +137,15 @@ export default function ServerSettingsPage() {
         </Card>
       </motion.div>
 
+      {/* Panel Access Management */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+      >
+        <PanelAccessCard serverId={serverId} />
+      </motion.div>
+
       {/* Info Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -153,5 +163,171 @@ export default function ServerSettingsPage() {
         </Card>
       </motion.div>
     </div>
+  );
+}
+
+/* ========== PANEL ACCESS CARD ========== */
+function PanelAccessCard({ serverId }: { serverId: string }) {
+  const [loading, setLoading] = useState(true);
+  const [allowedUsers, setAllowedUsers] = useState<string[]>([]);
+  const [newUserId, setNewUserId] = useState('');
+  const [adding, setAdding] = useState(false);
+
+  useEffect(() => {
+    loadPanelAccess();
+  }, [serverId]);
+
+  const loadPanelAccess = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/api/servers/${serverId}/settings/panel-access`);
+      setAllowedUsers(response.data.panelAllowedUsers || []);
+    } catch (error: any) {
+      console.error('Load panel access error:', error);
+      toast.error('Panel erişim bilgileri yüklenemedi');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddUser = async () => {
+    const userId = newUserId.replace(/[<@!>]/g, '').trim();
+    
+    if (!/^\d{17,20}$/.test(userId)) {
+      toast.error('Geçersiz kullanıcı ID\'si!');
+      return;
+    }
+
+    if (allowedUsers.includes(userId)) {
+      toast.error('Bu kullanıcı zaten listede!');
+      return;
+    }
+
+    try {
+      setAdding(true);
+      await api.post(`/api/servers/${serverId}/settings/panel-access/add`, { userId });
+      setAllowedUsers([...allowedUsers, userId]);
+      setNewUserId('');
+      toast.success('Kullanıcı eklendi!');
+    } catch (error: any) {
+      console.error('Add user error:', error);
+      toast.error(error.response?.data?.message || 'Kullanıcı eklenemedi');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleRemoveUser = async (userId: string) => {
+    try {
+      await api.post(`/api/servers/${serverId}/settings/panel-access/remove`, { userId });
+      setAllowedUsers(allowedUsers.filter(id => id !== userId));
+      toast.success('Kullanıcı çıkarıldı!');
+    } catch (error: any) {
+      console.error('Remove user error:', error);
+      toast.error(error.response?.data?.message || 'Kullanıcı çıkarılamadı');
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card className="bg-white/5 border-white/10">
+        <CardContent className="p-6 text-center">
+          <LoadingSpinner size="md" text="Panel erişim bilgileri yükleniyor..." />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="bg-white/5 border-white/10">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Users className="w-5 h-5" />
+          Panel Erişim İzni
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-gray-400">
+          Bu panele erişebilecek kullanıcıları yönetin. İzinli kullanıcılar panelin tüm özelliklerini kullanabilir, ancak panel erişim iznini sadece Owner ve Bot Owner yönetebilir.
+        </p>
+
+        {/* Add User Input */}
+        <div className="flex gap-2">
+          <Input
+            value={newUserId}
+            onChange={(e) => setNewUserId(e.target.value)}
+            placeholder="Kullanıcı ID'si girin..."
+            className="bg-white/5 border-white/10"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !adding) {
+                handleAddUser();
+              }
+            }}
+          />
+          <Button
+            onClick={handleAddUser}
+            disabled={adding || !newUserId.trim()}
+            className="bg-green-500 hover:bg-green-600"
+          >
+            {adding ? (
+              <LoadingSpinner size="sm" />
+            ) : (
+              <>
+                <UserPlus className="w-4 h-4 mr-2" />
+                Ekle
+              </>
+            )}
+          </Button>
+        </div>
+
+        {/* User List */}
+        <div className="border-t border-white/10 pt-4">
+          <div className="text-sm font-semibold mb-3 text-gray-300">
+            İzinli Kullanıcılar ({allowedUsers.length})
+          </div>
+          
+          {allowedUsers.length === 0 ? (
+            <div className="text-center py-8 text-gray-400">
+              <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
+              <p className="text-sm">Henüz izin verilmiş kullanıcı yok</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {allowedUsers.map((userId) => (
+                <div
+                  key={userId}
+                  className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10 hover:border-white/20 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                      <Users className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="font-mono text-sm">{userId}</div>
+                      <div className="text-xs text-gray-400">Kullanıcı ID</div>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => handleRemoveUser(userId)}
+                    size="sm"
+                    variant="outline"
+                    className="border-red-500/30 hover:bg-red-500/20 hover:border-red-500/50"
+                  >
+                    <Trash2 className="w-4 h-4 text-red-400" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Info Box */}
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
+          <p className="text-xs text-blue-300">
+            💡 <strong>Not:</strong> Sunucu owner'ı ve bot owner'ları her zaman panel erişimine sahiptir. Bu liste sadece ek yetkili kullanıcılar içindir.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

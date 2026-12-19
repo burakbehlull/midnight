@@ -266,6 +266,268 @@ router.get('/:serverId/roles', authenticateJWT, requireServerAdmin, async (req, 
   }
 });
 
+/**
+ * Panel Access Management Endpoints
+ */
+
+// GET /api/servers/:serverId/settings/panel-access - Get panel access list (Mod Bot)
+router.get('/:serverId/settings/panel-access', authenticateJWT, requireServerAdmin, async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    
+    let settings = await Settings.findOne({ guildId: serverId });
+    
+    if (!settings) {
+      settings = new Settings({
+        guildId: serverId,
+        panelAllowedUsers: []
+      });
+      await settings.save();
+    }
+
+    res.json({
+      panelAllowedUsers: settings.panelAllowedUsers || []
+    });
+  } catch (error) {
+    console.error('Get panel access error:', error);
+    res.status(500).json({ error: 'Failed to get panel access list' });
+  }
+});
+
+// POST /api/servers/:serverId/settings/panel-access/add - Add user to panel access (Mod Bot)
+router.post('/:serverId/settings/panel-access/add', authenticateJWT, requireServerAdmin, async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    const { userId } = req.body;
+    
+    if (!userId || !/^\d{17,20}$/.test(userId)) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    // Check if user is owner or bot owner
+    const guild = req.guild;
+    const isOwner = guild.ownerId === req.user.id;
+    
+    // Import config to check bot owners
+    const config = await import('../../config.json', { with: { type: 'json' } });
+    const isBotOwner = config.default.BOT_OWNER_IDS?.includes(req.user.id);
+    
+    if (!isOwner && !isBotOwner) {
+      return res.status(403).json({ error: 'Only server owner or bot owner can manage panel access' });
+    }
+
+    let settings = await Settings.findOne({ guildId: serverId });
+    
+    if (!settings) {
+      settings = new Settings({
+        guildId: serverId,
+        panelAllowedUsers: []
+      });
+    }
+
+    if (!settings.panelAllowedUsers) {
+      settings.panelAllowedUsers = [];
+    }
+
+    if (settings.panelAllowedUsers.includes(userId)) {
+      return res.status(400).json({ error: 'User already has panel access' });
+    }
+
+    settings.panelAllowedUsers.push(userId);
+    await settings.save();
+
+    res.json({
+      message: 'User added to panel access',
+      panelAllowedUsers: settings.panelAllowedUsers
+    });
+  } catch (error) {
+    console.error('Add panel access error:', error);
+    res.status(500).json({ error: 'Failed to add user to panel access' });
+  }
+});
+
+// POST /api/servers/:serverId/settings/panel-access/remove - Remove user from panel access (Mod Bot)
+router.post('/:serverId/settings/panel-access/remove', authenticateJWT, requireServerAdmin, async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    const { userId } = req.body;
+    
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required' });
+    }
+
+    // Check if user is owner or bot owner
+    const guild = req.guild;
+    const isOwner = guild.ownerId === req.user.id;
+    
+    const config = await import('../../config.json', { with: { type: 'json' } });
+    const isBotOwner = config.default.BOT_OWNER_IDS?.includes(req.user.id);
+    
+    if (!isOwner && !isBotOwner) {
+      return res.status(403).json({ error: 'Only server owner or bot owner can manage panel access' });
+    }
+
+    const settings = await Settings.findOne({ guildId: serverId });
+    
+    if (!settings || !settings.panelAllowedUsers) {
+      return res.status(404).json({ error: 'No panel access settings found' });
+    }
+
+    const index = settings.panelAllowedUsers.indexOf(userId);
+    
+    if (index === -1) {
+      return res.status(404).json({ error: 'User not in panel access list' });
+    }
+
+    settings.panelAllowedUsers.splice(index, 1);
+    await settings.save();
+
+    res.json({
+      message: 'User removed from panel access',
+      panelAllowedUsers: settings.panelAllowedUsers
+    });
+  } catch (error) {
+    console.error('Remove panel access error:', error);
+    res.status(500).json({ error: 'Failed to remove user from panel access' });
+  }
+});
+
+// GET /api/servers/:serverId/guard/panel-access - Get guard panel access list
+router.get('/:serverId/guard/panel-access', authenticateJWT, requireServerAdmin, async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    const { GuildSettings } = await import('../../guard/models/index.js');
+    
+    let settings = await GuildSettings.findOne({ guildId: serverId });
+    
+    if (!settings) {
+      settings = new GuildSettings({
+        guildId: serverId,
+        guardPanelAllowedUsers: []
+      });
+      await settings.save();
+    }
+
+    res.json({
+      guardPanelAllowedUsers: settings.guardPanelAllowedUsers || []
+    });
+  } catch (error) {
+    console.error('Get guard panel access error:', error);
+    res.status(500).json({ error: 'Failed to get guard panel access list' });
+  }
+});
+
+// POST /api/servers/:serverId/guard/panel-access/add - Add user to guard panel access
+router.post('/:serverId/guard/panel-access/add', authenticateJWT, requireServerAdmin, async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    const { userId } = req.body;
+    
+    if (!userId || !/^\d{17,20}$/.test(userId)) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    // Check if user is owner or bot owner
+    const guild = req.guild;
+    const isOwner = guild.ownerId === req.user.id;
+    
+    const config = await import('../../config.json', { with: { type: 'json' } });
+    const isBotOwner = config.default.BOT_OWNER_IDS?.includes(req.user.id);
+    
+    if (!isOwner && !isBotOwner) {
+      return res.status(403).json({ error: 'Only server owner or bot owner can manage panel access' });
+    }
+
+    const { GuildSettings } = await import('../../guard/models/index.js');
+    let settings = await GuildSettings.findOne({ guildId: serverId });
+    
+    if (!settings) {
+      settings = new GuildSettings({
+        guildId: serverId,
+        guardPanelAllowedUsers: []
+      });
+    }
+
+    if (!settings.guardPanelAllowedUsers) {
+      settings.guardPanelAllowedUsers = [];
+    }
+
+    if (settings.guardPanelAllowedUsers.includes(userId)) {
+      return res.status(400).json({ error: 'User already has guard panel access' });
+    }
+
+    settings.guardPanelAllowedUsers.push(userId);
+    await settings.save();
+
+    // Update guard client cache if available
+    const guardClient = req.app.get('guardClient');
+    if (guardClient?.permissionsManager) {
+      guardClient.permissionsManager.updateCache(serverId, settings);
+    }
+
+    res.json({
+      message: 'User added to guard panel access',
+      guardPanelAllowedUsers: settings.guardPanelAllowedUsers
+    });
+  } catch (error) {
+    console.error('Add guard panel access error:', error);
+    res.status(500).json({ error: 'Failed to add user to guard panel access' });
+  }
+});
+
+// POST /api/servers/:serverId/guard/panel-access/remove - Remove user from guard panel access
+router.post('/:serverId/guard/panel-access/remove', authenticateJWT, requireServerAdmin, async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    const { userId } = req.body;
+    
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required' });
+    }
+
+    // Check if user is owner or bot owner
+    const guild = req.guild;
+    const isOwner = guild.ownerId === req.user.id;
+    
+    const config = await import('../../config.json', { with: { type: 'json' } });
+    const isBotOwner = config.default.BOT_OWNER_IDS?.includes(req.user.id);
+    
+    if (!isOwner && !isBotOwner) {
+      return res.status(403).json({ error: 'Only server owner or bot owner can manage panel access' });
+    }
+
+    const { GuildSettings } = await import('../../guard/models/index.js');
+    const settings = await GuildSettings.findOne({ guildId: serverId });
+    
+    if (!settings || !settings.guardPanelAllowedUsers) {
+      return res.status(404).json({ error: 'No guard panel access settings found' });
+    }
+
+    const index = settings.guardPanelAllowedUsers.indexOf(userId);
+    
+    if (index === -1) {
+      return res.status(404).json({ error: 'User not in guard panel access list' });
+    }
+
+    settings.guardPanelAllowedUsers.splice(index, 1);
+    await settings.save();
+
+    // Update guard client cache if available
+    const guardClient = req.app.get('guardClient');
+    if (guardClient?.permissionsManager) {
+      guardClient.permissionsManager.updateCache(serverId, settings);
+    }
+
+    res.json({
+      message: 'User removed from guard panel access',
+      guardPanelAllowedUsers: settings.guardPanelAllowedUsers
+    });
+  } catch (error) {
+    console.error('Remove guard panel access error:', error);
+    res.status(500).json({ error: 'Failed to remove user from guard panel access' });
+  }
+});
+
 export default router;
 
 
