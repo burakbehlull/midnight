@@ -44,7 +44,8 @@ export default {
     if (message.guild) {
       try {
         settings = await Settings.findOne({ guildId: message.guild.id }).lean();
-        if (settings && settings.prefix) {
+        // Sadece prefix dolu ise kullan, yoksa process.env.PREFIX kullan
+        if (settings?.prefix && settings.prefix.trim() !== '') {
           prefix = settings.prefix;
         }
       } catch (err) {

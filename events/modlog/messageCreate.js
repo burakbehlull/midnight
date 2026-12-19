@@ -10,7 +10,10 @@ export default {
     let prefix = process.env.PREFIX;
     try {
       const settings = await Settings.findOne({ guildId: message.guild.id }).lean();
-      if (settings?.prefix) prefix = settings.prefix;
+      // Sadece prefix dolu ise kullan, yoksa process.env.PREFIX kullan
+      if (settings?.prefix && settings.prefix.trim() !== '') {
+        prefix = settings.prefix;
+      }
     } catch (err) {
       console.error('[modlog/messageCreate] Prefix okunurken hata:', err);
     }
