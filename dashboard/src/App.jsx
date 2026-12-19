@@ -18,7 +18,6 @@ import Guard from './pages/Guard'
 import AutoRoom from './pages/AutoRoom'
 import AdminManagement from './pages/AdminManagement'
 import AuditLogs from './pages/AuditLogs'
-import PanelAccess from './pages/PanelAccess'
 
 function App() {
   return (
@@ -73,7 +72,6 @@ function App() {
           {/* Superadmin Only Routes */}
           <Route element={<ProtectedRoute requireSuperAdmin />}>
             <Route element={<Layout><AdminManagement /></Layout>} path="/admin-management" />
-            <Route element={<Layout><PanelAccess /></Layout>} path="/panel-access" />
           </Route>
           
           {/* Fallback */}

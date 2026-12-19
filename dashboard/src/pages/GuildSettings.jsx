@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import CustomCommandsTab from '../components/CustomCommandsTab';
 import ActionsTab from '../components/ActionsTab';
 import GeneralSettingsTab from '../components/GeneralSettingsTab';
+import PermissionsTab from '../components/PermissionsTab';
 import { api } from '../api/client';
 
 export default function GuildSettings() {
@@ -58,6 +59,7 @@ export default function GuildSettings() {
     { id: 'commands', label: '🔧 Özel Komutlar', icon: '🔧' },
     { id: 'actions', label: '✨ Actions', icon: '✨' },
     { id: 'general', label: '⚙️ Genel Ayarlar', icon: '⚙️' },
+    { id: 'permissions', label: '🔐 Yetki Ayarları', icon: '🔐' },
     { id: 'moderation', label: '🛡️ Moderasyon', icon: '🛡️' },
     { id: 'logs', label: '📊 Loglama', icon: '📊' }
   ];
@@ -118,6 +120,10 @@ export default function GuildSettings() {
         
         {currentTab === 'general' && (
           <GeneralSettingsTab guildId={guildId} />
+        )}
+        
+        {currentTab === 'permissions' && (
+          <PermissionsTab guildId={guildId} />
         )}
         
         {currentTab === 'moderation' && (

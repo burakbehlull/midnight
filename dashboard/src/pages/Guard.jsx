@@ -611,6 +611,15 @@ function GuardSettings({ guildId }) {
             onAdd={(id, m) => { cacheName(id, m); addTo((s) => s.safeguard.whitelistBots, id); }}
             onRemove={(v) => removeFrom((s) => s.safeguard.whitelistBots, v)}
           />
+          <MemberListEditor
+            title="Guard Panel Erişim İzni"
+            icon="🔐"
+            guildId={guildId}
+            nameCache={names}
+            items={settings.guardPanelAllowedUsers || []}
+            onAdd={(id, m) => { cacheName(id, m); addTo((s) => s.guardPanelAllowedUsers, id); }}
+            onRemove={(v) => removeFrom((s) => s.guardPanelAllowedUsers, v)}
+          />
         </div>
       </section>
 
