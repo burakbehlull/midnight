@@ -149,7 +149,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   </div>
                 </div>
                 <div>
-                  <span className="text-xl font-bold block">Midnight</span>
+                  <span className="text-xl font-bold block">Miguelity</span>
                   <span className="text-xs text-gray-400">Dashboard</span>
                 </div>
               </Link>

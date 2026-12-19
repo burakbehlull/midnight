@@ -6,12 +6,12 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Midnight Bot - Discord\'ta En İyi Deneyim',
-  description: 'Sunucunuzu yönetin, oyunlar oynayın, ekonomi sistemiyle eğlenin. Midnight Bot ile Discord deneyiminizi bir üst seviyeye taşıyın.',
+  title: 'Miguelity Bot - Discord\'ta En İyi Deneyim',
+  description: 'Sunucunuzu yönetin, oyunlar oynayın, ekonomi sistemiyle eğlenin. Miguelity Bot ile Discord deneyiminizi bir üst seviyeye taşıyın.',
   keywords: 'discord bot, discord ekonomi, discord oyunlar, discord moderasyon, discord guard',
-  authors: [{ name: 'Midnight Bot Team' }],
+  authors: [{ name: 'Miguelity Bot Team' }],
   openGraph: {
-    title: 'Midnight Bot',
+    title: 'Miguelity Bot',
     description: 'Discord\'ta En İyi Deneyim',
     type: 'website',
   },

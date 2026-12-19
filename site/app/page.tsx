@@ -75,7 +75,7 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
               <Bot className="w-6 h-6" />
             </div>
-            <span className="text-2xl font-bold">Midnight</span>
+            <span className="text-2xl font-bold">Miguelity</span>
           </motion.div>
           
           <motion.div
@@ -116,7 +116,7 @@ export default function HomePage() {
             
             <h1 className="text-7xl md:text-8xl font-black mb-6 leading-tight">
               <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                Midnight Bot
+                Miguelity Bot
               </span>
             </h1>
             
@@ -273,7 +273,7 @@ export default function HomePage() {
             className="text-center mb-16"
           >
             <h2 className="text-5xl font-black mb-4">Öne Çıkan Özellikler</h2>
-            <p className="text-gray-400 text-xl">Midnight Bot ile sunucunuzu bir üst seviyeye taşıyın</p>
+            <p className="text-gray-400 text-xl">Miguelity Bot ile sunucunuzu bir üst seviyeye taşıyın</p>
           </motion.div>
 
           {/* Featured Highlights - 3 Main Features */}
@@ -400,7 +400,7 @@ export default function HomePage() {
         <div className="container mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Bot className="w-6 h-6 text-blue-400" />
-            <span className="text-xl font-bold">Midnight Bot</span>
+            <span className="text-xl font-bold">Miguelity Bot</span>
           </div>
           <p className="text-gray-400 text-sm mb-4">Discord'ta en iyi bot deneyimi</p>
           <div className="flex items-center justify-center gap-6 text-sm text-gray-500">
@@ -411,7 +411,7 @@ export default function HomePage() {
               Şartlar
             </Link>
           </div>
-          <p className="mt-6 text-xs text-gray-600">© 2024 Midnight Bot</p>
+          <p className="mt-6 text-xs text-gray-600">© 2024 Miguelity Bot</p>
         </div>
       </footer>
     </div>

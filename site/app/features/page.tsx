@@ -507,7 +507,7 @@ export default function FeaturesPage() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
               <Bot className="w-6 h-6" />
             </div>
-            <span className="text-2xl font-bold">Midnight</span>
+            <span className="text-2xl font-bold">Miguelity</span>
           </Link>
           
           <Link
@@ -540,7 +540,7 @@ export default function FeaturesPage() {
             </h1>
             
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              Midnight Bot'un tüm özelliklerini keşfedin. Nasıl kullanılır, ipuçları ve daha fazlası!
+              Miguelity Bot'un tüm özelliklerini keşfedin. Nasıl kullanılır, ipuçları ve daha fazlası!
             </p>
           </motion.div>
         </div>
@@ -762,7 +762,7 @@ export default function FeaturesPage() {
             <Sparkles className="w-16 h-16 mx-auto mb-6 text-blue-400" />
             <h2 className="text-4xl font-black mb-4">Hemen Başla!</h2>
             <p className="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
-              Midnight Bot'u sunucunuza ekleyin ve tüm bu özelliklerin keyfini çıkarın.
+              Miguelity Bot'u sunucunuza ekleyin ve tüm bu özelliklerin keyfini çıkarın.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
@@ -792,9 +792,9 @@ export default function FeaturesPage() {
         <div className="container mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Bot className="w-6 h-6 text-blue-400" />
-            <span className="text-xl font-bold">Midnight Bot</span>
+            <span className="text-xl font-bold">Miguelity Bot</span>
           </div>
-          <p className="text-gray-500 text-sm">© 2024 Midnight Bot - Tüm hakları saklıdır</p>
+          <p className="text-gray-500 text-sm">© 2024 Miguelity Bot - Tüm hakları saklıdır</p>
         </div>
       </footer>
     </div>

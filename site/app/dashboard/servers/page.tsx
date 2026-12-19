@@ -73,7 +73,7 @@ export default function ServersPage() {
       >
         <h1 className="text-4xl font-bold mb-2">Sunucularım</h1>
         <p className="text-gray-400">
-          Yönetici olduğunuz ve Midnight Bot'un bulunduğu sunucular
+          Yönetici olduğunuz ve Miguelity Bot'un bulunduğu sunucular
         </p>
       </motion.div>
 
