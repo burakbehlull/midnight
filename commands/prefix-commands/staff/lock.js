@@ -15,43 +15,54 @@ export default {
 		
 		const manager = new Manager(client, { action: message });
 		
-		// Tüm rolleri al (@everyone dahil)
-		const allRoles = message.guild.roles.cache;
+		// Bu kanalda izin override'ı olan rolleri al
+		const channelOverwrites = channel.permissionOverwrites.cache;
 		
 		// @everyone rolünün durumunu kontrol et (kilit durumunu belirlemek için)
 		const everyone = message.guild.roles.everyone;
-		const channelPerms = channel.permissionsFor(everyone);
-		const canSend = channelPerms ? channelPerms.has(PermissionFlagsBits.SendMessages) : true;
+		const everyoneOverwrite = channelOverwrites.get(everyone.id);
+		const canSend = everyoneOverwrite?.deny?.has(PermissionFlagsBits.SendMessages) ? false : true;
 		const isLocked = !canSend;
 
 		if (isLocked) {
-			// KİLİT AÇMA: Tüm rollerin SEND_MESSAGES iznini null yap (varsayılana dön)
-			const promises = allRoles.map(role => 
-				channel.permissionOverwrites.edit(role, {
-					SendMessages: null
-				}).catch(err => {
-					console.error(`[LOCK] ${role.name} rolü için izin açılamadı:`, err.message);
-				})
-			);
+			// KİLİT AÇMA: Sadece bu kanalda override'ı olan rollerin SEND_MESSAGES iznini null yap
+			const promises = channelOverwrites
+				.filter(overwrite => overwrite.type === 0) // 0 = Role
+				.map(overwrite => 
+					channel.permissionOverwrites.edit(overwrite.id, {
+						SendMessages: null
+					}).catch(err => {
+						console.error(`[LOCK] ${overwrite.id} rolü için izin açılamadı:`, err.message);
+					})
+				);
 			
 			await Promise.all(promises);
 			
-			const IEmbed = manager.sender.classic("🔓 Kanal kilidi açıldı! Tüm rollerin yazma izni varsayılana döndürüldü.");
+			const IEmbed = manager.sender.classic(`🔓 Kanal kilidi açıldı! ${promises.length} rolün yazma izni varsayılana döndürüldü.`);
 			return message.channel.send({ embeds: [IEmbed] });
 		}
 		
-		// KİLİT KAPAMA: Tüm rollerin SEND_MESSAGES iznini false yap
-		const promises = allRoles.map(role => 
-			channel.permissionOverwrites.edit(role, {
+		// KİLİT KAPAMA: Sadece bu kanalda override'ı olan rollerin + @everyone'ın SEND_MESSAGES iznini false yap
+		const rolesToLock = [
+			...channelOverwrites.filter(overwrite => overwrite.type === 0).values(),
+		];
+		
+		// @everyone'ı da ekle (eğer override'da yoksa)
+		if (!channelOverwrites.has(everyone.id)) {
+			rolesToLock.push({ id: everyone.id });
+		}
+		
+		const promises = rolesToLock.map(overwrite => 
+			channel.permissionOverwrites.edit(overwrite.id, {
 				SendMessages: false
 			}).catch(err => {
-				console.error(`[LOCK] ${role.name} rolü için izin kapatılamadı:`, err.message);
+				console.error(`[LOCK] ${overwrite.id} rolü için izin kapatılamadı:`, err.message);
 			})
 		);
 		
 		await Promise.all(promises);
 		
-		const IEmbed = manager.sender.classic(`🔒 Kanal kilitlendi! **${allRoles.size}** rolün yazma izni kapatıldı.`);
+		const IEmbed = manager.sender.classic(`🔒 Kanal kilitlendi! **${promises.length}** rolün yazma izni kapatıldı.`);
         return message.channel.send({ embeds: [IEmbed] });
     }
 };
