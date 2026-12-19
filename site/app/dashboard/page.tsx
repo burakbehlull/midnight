@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Server, Coins, TrendingUp, Users, ArrowRight } from 'lucide-react';
+import { Server, Coins, TrendingUp, Users, ArrowRight, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { serverAPI, economyAPI, statsAPI } from '@/lib/api';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
@@ -302,6 +302,34 @@ export default function DashboardPage() {
                   </div>
                   <h4 className="font-bold text-lg mb-2 group-hover:text-green-400 transition-colors">Profil</h4>
                   <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">Profilinizi düzenleyin</p>
+                </div>
+              </Link>
+            </div>
+
+            {/* Admin Only - Panel Access Management */}
+            <div className="mt-6 pt-6 border-t border-white/10">
+              <Link
+                href="/dashboard/panel-access"
+                className="group relative block p-6 rounded-2xl bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-purple-500/10 hover:from-purple-500/20 hover:via-pink-500/20 hover:to-purple-500/20 border border-purple-500/20 hover:border-purple-500/40 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.4)] overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                <div className="relative z-10 flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                      <Shield className="w-7 h-7" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg mb-1 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:from-purple-400 group-hover:to-pink-400 transition-all">
+                        Panel Erişim Yönetimi
+                      </h4>
+                      <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">
+                        🔐 Admin Only - Mod & Guard panel erişimlerini yönetin
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-6 h-6 text-purple-400 group-hover:translate-x-2 group-hover:scale-125 transition-all" />
                 </div>
               </Link>
             </div>
