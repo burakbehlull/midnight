@@ -53,18 +53,18 @@ export default function EconomyPage() {
       gradient: 'from-yellow-500 via-orange-500 to-yellow-600',
     },
     {
-      title: 'Cüzdan',
-      value: formatNumber(economy?.totalBalance || 0),
-      description: 'Elinizde bulunan coinler',
+      title: 'Kurabiye',
+      value: formatNumber(economy?.totalCookies || 0),
+      description: 'Topladığınız kurabiyeler',
       icon: Wallet,
-      gradient: 'from-green-500 via-emerald-500 to-green-600',
+      gradient: 'from-orange-500 via-red-500 to-orange-600',
     },
     {
-      title: 'Banka',
-      value: formatNumber(economy?.totalBank || 0),
-      description: 'Bankada saklanan coinler',
+      title: 'Kalp',
+      value: formatNumber(economy?.totalHearts || 0),
+      description: 'Topladığınız kalpler',
       icon: TrendingUp,
-      gradient: 'from-blue-500 via-cyan-500 to-blue-600',
+      gradient: 'from-red-500 via-pink-500 to-red-600',
     },
     {
       title: 'En Yüksek Level',
@@ -160,17 +160,20 @@ export default function EconomyPage() {
                     </div>
                     <div className="grid grid-cols-3 gap-4 text-sm">
                       <div>
-                        <div className="text-gray-400">Cüzdan</div>
-                        <div className="font-semibold text-green-400">{formatNumber(item.balance)} 🪙</div>
+                        <div className="text-gray-400">Coin</div>
+                        <div className="font-semibold text-yellow-400">{formatNumber(item.money)} 🪙</div>
                       </div>
                       <div>
-                        <div className="text-gray-400">Banka</div>
-                        <div className="font-semibold text-blue-400">{formatNumber(item.bank)} 🏦</div>
+                        <div className="text-gray-400">Kurabiye</div>
+                        <div className="font-semibold text-orange-400">{formatNumber(item.cookies)} 🍪</div>
                       </div>
                       <div>
-                        <div className="text-gray-400">XP</div>
-                        <div className="font-semibold text-purple-400">{formatNumber(item.xp)}</div>
+                        <div className="text-gray-400">Kalp</div>
+                        <div className="font-semibold text-red-400">{formatNumber(item.hearts)} ❤️</div>
                       </div>
+                    </div>
+                    <div className="mt-2 text-xs text-gray-500">
+                      XP: {formatNumber(item.xp)}
                     </div>
                   </motion.div>
                 ))}
