@@ -1041,35 +1041,3 @@ pm2 logs
 # Open browser: http://your-server-ip:8000/login
 ```
 
----
-
-## 📚 Additional Documentation
-
-For detailed guides, see:
-- **SECURITY_SYSTEM_SETUP.md** - Complete security system documentation
-- **SECURITY_QUICK_START.md** - Quick reference for security features
-- **PM2_SETUP.md** - Detailed PM2 setup and troubleshooting
-- **MOBILE_RESPONSIVE_SUMMARY.md** - Mobile responsive design guide
-- **docs/ubuntu-chromium-setup.md** - Chromium setup for Ubuntu
-
----
-
-## 📝 License
-
-MIT License - See LICENSE file for details
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
----
-
-## 📧 Support
-
-For issues or questions, please open an issue on GitHub.
-
----
-
-**Made with ❤️ for Discord communities**
