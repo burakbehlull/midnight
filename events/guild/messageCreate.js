@@ -105,7 +105,7 @@ export default {
 
     if (!prefix || !message.content.startsWith(prefix)) return;
 
-    const rawArgs = message.content.slice(prefix.length).trim().split(/ +/);
+    const rawArgs = message.content.slice(prefix.length).trim().split(/\s+/);
     const commandName = rawArgs.shift().toLowerCase();
 
     const command = client.prefixCommands.get(commandName);

@@ -12,11 +12,10 @@ export default {
   category: 'bans',
 
   permissions: {
-    enabled: false
+    authorities: [PermissionFlagsBits.BanMembers, PermissionFlagsBits.Administrator],
   },
 
   async execute(client, message, args) {
-    console.log('[BAN DEBUG] Ban komutu çağrıldı, args:', args);
     const manager = new Manager(client, { action: message });
     const sender = manager.sender;
     let banSucceeded = false;
@@ -52,10 +51,34 @@ export default {
           return sender.reply(sender.errorEmbed('❌ Botun ban yetkisi yok.'));
         }
 
-        // Check if already banned
-        const bans = await message.guild.bans.fetch().catch(() => null);
-        if (bans && bans.has(user.id)) {
+        // Check if already banned (fetch single user ban instead of full ban list)
+        const existingBan = await message.guild.bans.fetch(user.id).catch(() => null);
+        if (existingBan) {
           return sender.reply(sender.errorEmbed('❌ Bu kullanıcı zaten banlanmış.'));
+        }
+
+        const existingProtection = await ForceBan.findOne({
+          userId: user.id,
+          guildId: message.guild.id,
+        });
+        if (existingProtection && ['forceban', 'godban'].includes(existingProtection.banType)) {
+          const label = existingProtection.banType === 'godban' ? 'GOD BAN' : 'FORCE BAN';
+          const cmd = existingProtection.banType === 'godban' ? 'ungodban' : 'unforceban';
+          return sender.reply(sender.errorEmbed(
+            `❌ **${user.tag}** şu anda **${label}** koruması altında.\n` +
+            `Bu koruma normal ban komutuyla değiştirilemez. Kaldırmak için \`.${cmd}\` kullanılmalıdır.`,
+          ));
+        }
+
+        const limit = await enforceActionLimit(client, message.guild, message.member, 'ban');
+        if (limit.blocked) {
+          const penalty = limit.applied.length > 0
+            ? `\n⚔️ Uygulanan ceza: **${formatPunishments(limit.applied)}**`
+            : '';
+          return sender.reply(sender.errorEmbed(
+            `⛔ **Ban limitiniz doldu!** (${limit.current}/${limit.max})${penalty}\n` +
+            `Lütfen bekleyip tekrar deneyin.`
+          ));
         }
 
         // Ban user by ID

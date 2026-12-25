@@ -5,12 +5,17 @@
  * @returns {Promise<GuildMember|User|null>} GuildMember if in guild, User otherwise, or null if not found
  */
 export async function parseUser(input, guild) {
-  if (!input) return null;
+  if (!input || !guild) return null;
 
-  // Remove mention formatting if present (<@123456789> or <@!123456789>)
-  const userId = input.replace(/[<@!>]/g, '');
+  // Strip whitespace and invisible Unicode/bidi characters (e.g. when copying IDs)
+  const cleaned = String(input)
+    .trim()
+    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
 
-  // Validate Discord ID format (17-20 digits)
+  // Extract ID from mention (<@123...> or <@!123...>) or raw Discord ID (17-20 digits)
+  const mentionMatch = cleaned.match(/^<@!?(\d{17,20})>$/);
+  const userId = mentionMatch ? mentionMatch[1] : cleaned;
+
   if (!/^\d{17,20}$/.test(userId)) {
     return null;
   }

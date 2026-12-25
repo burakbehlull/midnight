@@ -6,7 +6,7 @@ export default {
   name: 'banner',
   description: 'Etiketlenen kullanıcının veya kendi bannerını gösterir.',
   usage: 'banner @kullanıcı',
-  aliases: ['bnr', 'ban'],
+  aliases: ['bnr'],
   category: 'user',
   permissions: {
     enabled: false
