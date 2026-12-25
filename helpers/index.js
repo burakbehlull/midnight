@@ -18,6 +18,7 @@ import { logModeratorAction } from "./moderatorActions.js"
 import { enforceActionLimit, formatPunishments } from "./moderationLimits.js"
 
 import { checkCommandRestrictions, handleAutoDelete } from "./commandRestrictions.js"
+import { parseUser, parseUsers } from "./userParser.js"
 import {
   normalizePrefixArgs,
   normalizeSlashOptions,
@@ -68,5 +69,8 @@ export {
   hybridReply,
   getActor,
   getMemberActor,
-  isInteraction
+  isInteraction,
+  
+  parseUser,
+  parseUsers
 }

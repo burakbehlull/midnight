@@ -1,6 +1,7 @@
 import Manager from "#managers";
 import { Punishment } from "#models";
 import { PermissionFlagsBits } from "discord.js";
+import { parseUser } from "#helpers";
 
 export default {
   name: "sicil",
@@ -23,12 +24,20 @@ export default {
         return sender.reply(sender.errorEmbed("Bu komutu kullanmak için yönetici yetkisine sahip olmalısın!"));
       }
 
-      const mentionedUser = message.mentions.members.first() || message.guild.members.cache.get(args[1]);
-      if (!mentionedUser) return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!\n\nKullanım: `.sicil clear @user`"));
+      // Parse user from mention or ID
+      const userInput = args[1];
+      if (!userInput) {
+        return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!\n\nKullanım: `.sicil clear @user` veya `.sicil clear 123456789`"));
+      }
+
+      const user = await parseUser(userInput, message.guild);
+      if (!user) {
+        return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
+      }
 
       const result = await Punishment.updateMany(
         { 
-          userId: mentionedUser.id, 
+          userId: user.id, 
           guildId: message.guild.id,
           deleted: { $ne: true }
         },
@@ -43,7 +52,7 @@ export default {
 
       return sender.reply(sender.embed({
         title: "Sicil Temizlendi",
-        description: `<@${mentionedUser.id}> kullanıcısının tüm sicil kayıtları temizlendi!\n\n` +
+        description: `<@${user.id}> kullanıcısının tüm sicil kayıtları temizlendi!\n\n` +
           `**Gizlenen Kayıt:** ${result.modifiedCount}`,
         color: "Green"
       }));
@@ -54,8 +63,16 @@ export default {
         return sender.reply(sender.errorEmbed("Bu komutu kullanmak için yönetici yetkisine sahip olmalısın!"));
       }
 
-      const mentionedUser = message.mentions.members.first() || message.guild.members.cache.get(args[1]);
-      if (!mentionedUser) return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!\n\nKullanım: `.sicil remove @user <id>`"));
+      // Parse user from mention or ID
+      const userInput = args[1];
+      if (!userInput) {
+        return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!\n\nKullanım: `.sicil remove @user <id>` veya `.sicil remove 123456789 <id>`"));
+      }
+
+      const user = await parseUser(userInput, message.guild);
+      if (!user) {
+        return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
+      }
 
       const recordId = parseInt(args[2]);
       if (!recordId || isNaN(recordId)) {
@@ -64,7 +81,7 @@ export default {
 
       const record = await Punishment.findOneAndUpdate(
         { 
-          userId: mentionedUser.id, 
+          userId: user.id, 
           guildId: message.guild.id,
           recordId: recordId,
           deleted: { $ne: true }
@@ -80,12 +97,12 @@ export default {
       );
 
       if (!record) {
-        return sender.reply(sender.errorEmbed(`❌ <@${mentionedUser.id}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı bulunamadı veya zaten silinmiş!`));
+        return sender.reply(sender.errorEmbed(`❌ <@${user.id}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı bulunamadı veya zaten silinmiş!`));
       }
 
       return sender.reply(sender.embed({
         title: "Sicil Kaydı Silindi",
-        description: `<@${mentionedUser.id}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı silindi!\n\n` +
+        description: `<@${user.id}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı silindi!\n\n` +
           `**Tip:** ${record.type}\n` +
           `**Sebep:** ${record.reason}\n` +
           `**Tarih:** ${new Date(record.date).toLocaleDateString()}`,
@@ -93,14 +110,22 @@ export default {
       }));
     }
 
-    const mentionedUser = message.mentions.members.first() || message.guild.members.cache.get(args[0]);
+    // Main viewing logic - parse user from mention or ID
     const isSelf = !args[0] || args[0].toLowerCase() === 'me';
-    const targetMember = isSelf ? message.member : mentionedUser;
-
-    if (!targetMember) return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!"));
-
-    const userId = targetMember.id;
-    const targetUser = targetMember.user ?? targetMember;
+    
+    let targetUser;
+    let userId;
+    
+    if (isSelf) {
+      targetUser = message.author;
+      userId = message.author.id;
+    } else {
+      targetUser = await parseUser(args[0], message.guild);
+      if (!targetUser) {
+        return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
+      }
+      userId = targetUser.id;
+    }
     const thumbnailURL = targetUser.displayAvatarURL({ dynamic: true, size: 256 });
 
     const data = await Punishment.find({ 

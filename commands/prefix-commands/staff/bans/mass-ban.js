@@ -1,6 +1,7 @@
 import Manager from '#managers';
 import { Punishment } from '#models';
 import { PermissionFlagsBits } from 'discord.js';
+import { parseUser } from '#helpers';
 
 export default {
   name: 'mass-ban',
@@ -31,26 +32,19 @@ export default {
         return sender.reply(sender.errorEmbed('❌ Botun ban yetkisi yok.'));
       }
 
-      const mentionedUsers = message.mentions.users;
       const targets = [];
       const nonUserArgs = [];
 
       for (const arg of args) {
-        const mentionMatch = arg.match(/^<@!?(\d+)>$/);
-        if (mentionMatch) {
-          const userId = mentionMatch[1];
-          const member = await message.guild.members.fetch(userId).catch(() => null);
+        // Try to parse as user (mention or ID)
+        const user = await parseUser(arg, message.guild);
+        if (user) {
+          const member = await message.guild.members.fetch(user.id).catch(() => null);
           if (member) {
             targets.push(member);
           }
-        } 
-        else if (/^\d{17,19}$/.test(arg)) {
-          const member = await message.guild.members.fetch(arg).catch(() => null);
-          if (member) {
-            targets.push(member);
-          }
-        } 
-        else {
+        } else {
+          // Not a user, treat as part of reason
           nonUserArgs.push(arg);
         }
       }

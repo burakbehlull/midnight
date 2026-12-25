@@ -1,5 +1,6 @@
 import Manager from "#managers";
 import { Punishment } from "#models";
+import { parseUser } from "#helpers";
 
 export default {
   name: "active-penalties",
@@ -15,14 +16,23 @@ export default {
   async execute(client, message, args) {
     const sender = new Manager(client, { action: message }).sender;
 
-    const mentionedUser = message.mentions.members.first() || message.guild.members.cache.get(args[0]);
+    // Parse user from mention or ID
     const isSelf = !args[0] || args[0].toLowerCase() === 'me';
-    const targetMember = isSelf ? message.member : mentionedUser;
+    
+    let targetUser;
+    let userId;
+    
+    if (isSelf) {
+      targetUser = message.author;
+      userId = message.author.id;
+    } else {
+      targetUser = await parseUser(args[0], message.guild);
+      if (!targetUser) {
+        return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
+      }
+      userId = targetUser.id;
+    }
 
-    if (!targetMember) return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!"));
-
-    const userId = targetMember.id;
-    const targetUser = targetMember.user ?? targetMember;
     const thumbnailURL = targetUser.displayAvatarURL({ dynamic: true, size: 256 });
 
     const activePenalties = await Punishment.find({ 

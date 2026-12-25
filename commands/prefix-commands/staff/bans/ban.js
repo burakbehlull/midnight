@@ -1,7 +1,7 @@
 import { PermissionFlagsBits } from 'discord.js';
 import Manager from '#managers';
 import { Punishment, ForceBan } from '#models';
-import { createMugshot, logModeratorAction, enforceActionLimit, formatPunishments } from '#helpers';
+import { createMugshot, logModeratorAction, enforceActionLimit, formatPunishments, parseUser } from '#helpers';
 
 export default {
   name: 'ban',
@@ -25,14 +25,84 @@ export default {
     }
 
     try {
-      const providedId = args[0]?.replace(/^<@!?(\d+)>$/, '$1');
-      let target = message.mentions.members.first();
-
-      if (!target && providedId) {
-        target = await message.guild.members.fetch(providedId).catch(() => null);
+      // Parse user from mention or ID
+      const userInput = args[0];
+      if (!userInput) {
+        return sender.reply(sender.errorEmbed('❌ Banlanacak kullanıcıyı etiketlemeli veya ID girmelisin.'));
       }
+
+      const user = await parseUser(userInput, message.guild);
+      if (!user) {
+        return sender.reply(sender.errorEmbed('❌ Kullanıcı bulunamadı. Geçerli bir ID veya mention girin.'));
+      }
+
+      // Fetch member
+      let target = await message.guild.members.fetch(user.id).catch(() => null);
+      
+      // If user not in guild, we can still ban by ID
       if (!target) {
-        return sender.reply(sender.errorEmbed('❌ Banlanacak kullanıcıyı etiketlemeli veya geçerli bir ID girmelisin.'));
+        // User not in guild, perform ban by ID
+        const reason = args.slice(1).join(' ') || 'Sebep belirtilmedi.';
+        
+        const botMember = message.guild.members.me ?? await message.guild.members.fetchMe();
+        if (!botMember.permissions.has(PermissionFlagsBits.BanMembers)) {
+          return sender.reply(sender.errorEmbed('❌ Botun ban yetkisi yok.'));
+        }
+
+        // Check if already banned
+        const bans = await message.guild.bans.fetch().catch(() => null);
+        if (bans && bans.has(user.id)) {
+          return sender.reply(sender.errorEmbed('❌ Bu kullanıcı zaten banlanmış.'));
+        }
+
+        // Ban user by ID
+        await message.guild.members.ban(user.id, { reason });
+        banSucceeded = true;
+
+        // Save punishment
+        try {
+          await Punishment.create({
+            userId: user.id,
+            guildId: message.guild.id,
+            staffId: message.author.id,
+            type: 'ban',
+            duration: null,
+            reason,
+          });
+        } catch (error) {
+          console.error('[ban] Punishment kaydedilemedi:', error);
+        }
+
+        // Log action
+        await logModeratorAction({
+          guildId: message.guild.id,
+          moderatorId: message.author.id,
+          botId: client.user.id,
+          action: 'ban',
+          targetId: user.id,
+          reason,
+        });
+
+        const embed = sender.embed({
+          author: { name: message.guild.name, iconURL: message.guild.iconURL() },
+          title: 'Kullanıcı Banlandı',
+          fields: [
+            {
+              name: 'Banlanan Kullanıcı',
+              value: `**${user.tag}**\n(${user.id})`,
+              inline: true,
+            },
+            {
+              name: 'Banlayan',
+              value: `**${message.author.tag}**\n(${message.author.id})`,
+              inline: true,
+            },
+            { name: 'Sebep', value: reason, inline: false },
+            { name: 'Not', value: 'Kullanıcı sunucuda değildi, ID ile banlandı.', inline: false },
+          ],
+        });
+
+        return message.reply({ embeds: [embed] });
       }
 
       const reason = args.slice(1).join(' ') || 'Sebep belirtilmedi.';

@@ -1,6 +1,7 @@
 import { Punishment } from "#models";
 import Manager from "#managers";
 import { PermissionFlagsBits } from "discord.js";
+import { parseUser } from "#helpers";
 
 export default {
   name: "uyarı",
@@ -16,12 +17,16 @@ export default {
   async execute(client, message, args) {
 	  const sender = new Manager(client, { action: message }).sender;
 
-    const target = message.mentions.members.first() || message.guild.members.cache.get(args[0]);
-    const reason = args.slice(1).join(" ") || "Sebep belirtilmedi";
-	
-	  if(!target) return sender.reply(sender.errorEmbed("Kullancı belirtin!"))
+    if (!args[0]) {
+      return sender.reply(sender.errorEmbed("Kullanıcı belirtin! (mention veya ID)"));
+    }
 
-      
+    const target = await parseUser(args[0], message.guild);
+    if (!target) {
+      return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
+    }
+
+    const reason = args.slice(1).join(" ") || "Sebep belirtilmedi";
 		
     await Punishment.create({
       userId: target.id,
@@ -31,6 +36,6 @@ export default {
       reason
     });
 	
-	  message.channel.send({ embeds: [sender.classic(`${target} adlı kullanıcı \`${reason}\` sebebiyle uyarıldı.`)] });
+	  message.channel.send({ embeds: [sender.classic(`<@${target.id}> adlı kullanıcı \`${reason}\` sebebiyle uyarıldı.`)] });
   }
 };
