@@ -2,7 +2,7 @@
  * Parse user from mention or ID
  * @param {string} input - User mention or ID
  * @param {Guild} guild - Discord guild object
- * @returns {Promise<User|null>} User object or null if not found
+ * @returns {Promise<GuildMember|User|null>} GuildMember if in guild, User otherwise, or null if not found
  */
 export async function parseUser(input, guild) {
   if (!input) return null;
@@ -16,9 +16,9 @@ export async function parseUser(input, guild) {
   }
 
   try {
-    // Try to fetch user from guild
+    // Try to fetch member from guild first
     const member = await guild.members.fetch(userId).catch(() => null);
-    if (member) return member.user;
+    if (member) return member;
 
     // If not in guild, try to fetch user from Discord API
     const user = await guild.client.users.fetch(userId).catch(() => null);

@@ -21,22 +21,23 @@ export default {
       return sender.reply(sender.errorEmbed("Kullanıcı belirtin! (mention veya ID)"));
     }
 
-    const target = await parseUser(args[0], message.guild);
-    if (!target) {
+    const result = await parseUser(args[0], message.guild);
+    if (!result) {
       return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
     }
 
+    const userId = result.id;
     const reason = args.slice(1).join(" ") || "Sebep belirtilmedi";
 
     await Punishment.create({
-      userId: target.id,
+      userId: userId,
       guildId: message.guild.id,
       staffId: message.author.id,
       type: "manual",
       reason
     });
 
-	  message.channel.send({ embeds: [sender.classic(`<@${target.id}> adlı kullanıcı, \`${reason}\` sebebiyle ceza kaydı oluşturuldu.`)] });
+	  message.channel.send({ embeds: [sender.classic(`<@${userId}> adlı kullanıcı, \`${reason}\` sebebiyle ceza kaydı oluşturuldu.`)] });
 
   }
 };

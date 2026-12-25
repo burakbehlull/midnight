@@ -26,11 +26,13 @@ export default {
       targetUser = message.author;
       userId = message.author.id;
     } else {
-      targetUser = await parseUser(args[0], message.guild);
-      if (!targetUser) {
+      const result = await parseUser(args[0], message.guild);
+      if (!result) {
         return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
       }
-      userId = targetUser.id;
+      // Result can be GuildMember or User
+      targetUser = result.user || result;
+      userId = result.id;
     }
 
     const thumbnailURL = targetUser.displayAvatarURL({ dynamic: true, size: 256 });

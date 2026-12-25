@@ -30,14 +30,16 @@ export default {
         return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!\n\nKullanım: `.sicil clear @user` veya `.sicil clear 123456789`"));
       }
 
-      const user = await parseUser(userInput, message.guild);
-      if (!user) {
+      const result = await parseUser(userInput, message.guild);
+      if (!result) {
         return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
       }
 
+      const userId = result.id;
+
       const result = await Punishment.updateMany(
         { 
-          userId: user.id, 
+          userId: userId, 
           guildId: message.guild.id,
           deleted: { $ne: true }
         },
@@ -52,7 +54,7 @@ export default {
 
       return sender.reply(sender.embed({
         title: "Sicil Temizlendi",
-        description: `<@${user.id}> kullanıcısının tüm sicil kayıtları temizlendi!\n\n` +
+        description: `<@${userId}> kullanıcısının tüm sicil kayıtları temizlendi!\n\n` +
           `**Gizlenen Kayıt:** ${result.modifiedCount}`,
         color: "Green"
       }));
@@ -69,10 +71,12 @@ export default {
         return sender.reply(sender.errorEmbed("Geçerli bir kullanıcı belirtin!\n\nKullanım: `.sicil remove @user <id>` veya `.sicil remove 123456789 <id>`"));
       }
 
-      const user = await parseUser(userInput, message.guild);
-      if (!user) {
+      const result = await parseUser(userInput, message.guild);
+      if (!result) {
         return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
       }
+
+      const userId = result.id;
 
       const recordId = parseInt(args[2]);
       if (!recordId || isNaN(recordId)) {
@@ -81,7 +85,7 @@ export default {
 
       const record = await Punishment.findOneAndUpdate(
         { 
-          userId: user.id, 
+          userId: userId, 
           guildId: message.guild.id,
           recordId: recordId,
           deleted: { $ne: true }
@@ -97,12 +101,12 @@ export default {
       );
 
       if (!record) {
-        return sender.reply(sender.errorEmbed(`❌ <@${user.id}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı bulunamadı veya zaten silinmiş!`));
+        return sender.reply(sender.errorEmbed(`❌ <@${userId}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı bulunamadı veya zaten silinmiş!`));
       }
 
       return sender.reply(sender.embed({
         title: "Sicil Kaydı Silindi",
-        description: `<@${user.id}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı silindi!\n\n` +
+        description: `<@${userId}> kullanıcısının \`#${recordId}\` numaralı sicil kaydı silindi!\n\n` +
           `**Tip:** ${record.type}\n` +
           `**Sebep:** ${record.reason}\n` +
           `**Tarih:** ${new Date(record.date).toLocaleDateString()}`,
@@ -120,11 +124,13 @@ export default {
       targetUser = message.author;
       userId = message.author.id;
     } else {
-      targetUser = await parseUser(args[0], message.guild);
-      if (!targetUser) {
+      const result = await parseUser(args[0], message.guild);
+      if (!result) {
         return sender.reply(sender.errorEmbed("Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
       }
-      userId = targetUser.id;
+      // Result can be GuildMember or User
+      targetUser = result.user || result;
+      userId = result.id;
     }
     const thumbnailURL = targetUser.displayAvatarURL({ dynamic: true, size: 256 });
 

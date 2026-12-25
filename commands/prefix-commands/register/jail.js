@@ -23,8 +23,8 @@ export default {
       return sender.reply(sender.errorEmbed("❌ Kullanıcı belirtin! (mention veya ID)"));
     }
 
-    const target = await parseUser(args[0], message.guild);
-    if (!target) {
+    const result = await parseUser(args[0], message.guild);
+    if (!result) {
       return sender.reply(sender.errorEmbed("❌ Kullanıcı bulunamadı! Geçerli bir ID veya mention girin."));
     }
 
@@ -34,18 +34,18 @@ export default {
     const settings = await Settings.findOne({ guildId: message.guild.id });
     if (!settings?.jailRoleId) return sender.reply(sender.errorEmbed("❌ Jail rolü ayarlanmamış."));
 
-    // Check if target is a GuildMember (in guild) or just a User
-    const targetMember = target.roles ? target : await message.guild.members.fetch(target.id).catch(() => null);
-    if (!targetMember) {
+    // Check if result is a GuildMember (in guild) or just User
+    const target = result.roles ? result : await message.guild.members.fetch(result.id).catch(() => null);
+    if (!target) {
       return sender.reply(sender.errorEmbed("❌ Bu kullanıcı sunucuda değil!"));
     }
 
-    if (targetMember.roles.cache.has(settings.jailRoleId)) {
+    if (target.roles.cache.has(settings.jailRoleId)) {
       return sender.reply(sender.errorEmbed("❌ Bu kullanıcı zaten jail'de!"));
     }
 
     try {
-      await targetMember.roles.set([settings.jailRoleId]);
+      await target.roles.set([settings.jailRoleId]);
 
       await Punishment.create({
         userId: target.id,

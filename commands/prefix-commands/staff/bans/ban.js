@@ -28,16 +28,18 @@ export default {
       // Parse user from mention or ID
       const userInput = args[0];
       if (!userInput) {
-        return sender.reply(sender.errorEmbed('❌ Banlanacak kullanıcıyı etiketlemeli veya ID girmelisin.'));
+        return sender.reply(sender.errorEmbed('❌ Banlanacak kullanıcıyı etiketleyin veya ID girin.\n\n**Kullanım:** `.ban @user sebep` veya `.ban 123456789 sebep`'));
       }
 
-      const user = await parseUser(userInput, message.guild);
-      if (!user) {
-        return sender.reply(sender.errorEmbed('❌ Kullanıcı bulunamadı. Geçerli bir ID veya mention girin.'));
+      const result = await parseUser(userInput, message.guild);
+      if (!result) {
+        return sender.reply(sender.errorEmbed('❌ Kullanıcı bulunamadı. Geçerli bir mention veya 17-20 haneli Discord ID girin.\n\n**Kullanım:** `.ban @user sebep` veya `.ban 636881743856533505 sebep`'));
       }
 
-      // Fetch member
-      let target = await message.guild.members.fetch(user.id).catch(() => null);
+      // Check if result is a GuildMember (in guild) or User (not in guild)
+      const isInGuild = !!result.roles; // GuildMember has roles property
+      const user = isInGuild ? result.user : result;
+      const target = isInGuild ? result : null;
       
       // If user not in guild, we can still ban by ID
       if (!target) {
