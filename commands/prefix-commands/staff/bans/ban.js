@@ -12,10 +12,11 @@ export default {
   category: 'bans',
 
   permissions: {
-    authorities: [PermissionFlagsBits.BanMembers, PermissionFlagsBits.Administrator],
+    enabled: false
   },
 
   async execute(client, message, args) {
+    console.log('[BAN DEBUG] Ban komutu çağrıldı, args:', args);
     const manager = new Manager(client, { action: message });
     const sender = manager.sender;
     let banSucceeded = false;
