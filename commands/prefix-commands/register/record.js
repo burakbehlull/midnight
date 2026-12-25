@@ -37,7 +37,7 @@ export default {
 
       const userId = result.id;
 
-      const result = await Punishment.updateMany(
+      const updateResult = await Punishment.updateMany(
         { 
           userId: userId, 
           guildId: message.guild.id,
@@ -55,7 +55,7 @@ export default {
       return sender.reply(sender.embed({
         title: "Sicil Temizlendi",
         description: `<@${userId}> kullanıcısının tüm sicil kayıtları temizlendi!\n\n` +
-          `**Gizlenen Kayıt:** ${result.modifiedCount}`,
+          `**Gizlenen Kayıt:** ${updateResult.modifiedCount}`,
         color: "Green"
       }));
     }
